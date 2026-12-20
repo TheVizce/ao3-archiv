@@ -1,9 +1,10 @@
 # AO3-Archiv – Hinweise für Claude
 
 ## Dieses Tool
-- IndexedDB `ao3-archiv` mit Stores `works` (keyPath `id` = AO3-Werk-ID als String), `texts` (Kapiteltexte, keyPath `id`), `meta` (`tagInfo`, `groups`). localStorage-Präfix `ao3archiv.` nur für UI (Filter, Ansicht, Reader-Darstellung, verworfene Vorschläge).
-- Sync: Ordner `ao3-archiv/` (16 Teildateien). `collections: works (array), tagInfo (map), groups (array)`. **Texte werden nicht synchronisiert** (zu groß) – `textAt`/`textChapters` am Werk zeigen nur, dass irgendwo ein Text liegt.
-- `SYNC.changed()` steckt in `DB.run` (`tx.oncomplete` bei readwrite außer Store `texts`).
+- IndexedDB `ao3-archiv` (Version 2) mit Stores `works` (keyPath `id` = AO3-Werk-ID als String), `texts` (Kapiteltexte, keyPath `id`), `tmeta` (lokaler Text-Stand `{id, savedAt, ch}`, wird in derselben Transaktion wie `texts` geschrieben), `meta` (`tagInfo`, `groups`). localStorage-Präfix `ao3archiv.` nur für UI (Filter, Ansicht, Reader-Darstellung, verworfene Vorschläge).
+- Sync: Ordner `ao3-archiv/` (16 Teildateien). `collections: works (array), tagInfo (map), groups (array)`. `mergeItem` für `works` behält immer den neuesten `textCloud`/`textDel`.
+- `SYNC.changed()` steckt in `DB.run` (`tx.oncomplete` bei readwrite außer Stores `texts`/`tmeta`).
+- **Texte überall (`TextSync`):** eigenes privates Repo `TheVizce/ao3-texte`, Datei `t/<letzte 2 Ziffern>/<id>.json.gz` (gzip per CompressionStream). Token/Owner aus `ToolSync.readConfig()` (kein eigenes Token-Feld; der Token muss `ao3-texte` dürfen). Am Werk (synchronisiert): `textCloud = {at, sha, ch}`, `textDel` = Zeitpunkt „überall gelöscht“. Lokal neuer als `textCloud.at` → hochladen; älter/fehlt → herunterladen; `textDel` ≥ lokaler Stand → lokal löschen. Läuft nach jedem erfolgreichen Abgleich (`onStatus 'ok'`), nach neuem Text und beim Öffnen im Leser (`fetchNow`). Pausen: ~0,9 s pro Upload (GitHub-Grenze für Schreibvorgänge).
 - Eigenschaftsnamen englisch, Oberfläche deutsch.
 - Werkfelder: AO3-Metadaten (`META_FIELDS`) werden bei jedem Abruf überschrieben; Nutzerfelder (`status`, `stars`, `fav`, `notes`, `own`, `readCh`, `readPos`, `readAt`, `addedAt`) bleiben. `newFrom` = erstes neues Kapitel seit dem letzten Abruf; `gone` = auf AO3 nicht mehr gefunden.
 - Tag-Ordnung: `tagInfo[AO3-Tagname] = { alias, label, groups[], star, hide, block, note }`. `alias` zeigt auf den Tag, unter dem zusammengefasst wird (`canon()` folgt der Kette). Gespeicherte AO3-Tags am Werk werden nie umgeschrieben – Zusammenfassen passiert nur beim Anzeigen/Filtern.

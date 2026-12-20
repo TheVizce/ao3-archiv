@@ -271,6 +271,7 @@ a>button{color:var(--text)}
       <div class="toolbar">
         <span class="count" id="wCount"></span><span class="muted small" id="wHidden"></span>
         <span class="grow"></span>
+        <span id="tsState" class="small muted" style="cursor:pointer" onclick="TextSync.checked=false;TextSync.run()"></span>
         <select id="sort">
           <option value="added">Zuletzt hinzugefügt</option>
           <option value="updated">Auf AO3 aktualisiert</option>
@@ -631,12 +632,18 @@ const DB = {
   open() {
     return new Promise((res, rej) => {
       if (!window.indexedDB) return rej(new Error('IndexedDB nicht verfügbar (privates Fenster?)'));
-      const r = indexedDB.open(DB_NAME, 1);
+      const r = indexedDB.open(DB_NAME, 2);
       r.onupgradeneeded = () => {
         const d = r.result;
         if (!d.objectStoreNames.contains('works')) d.createObjectStore('works', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('texts')) d.createObjectStore('texts', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta');
+        // v2: kleine Übersicht der lokalen Texte (Stand + Kapitel), damit der Text-Abgleich nicht alle Texte lesen muss
+        if (!d.objectStoreNames.contains('tmeta')) {
+          const tm = d.createObjectStore('tmeta', { keyPath: 'id' });
+          const cur = r.transaction.objectStore('texts').openCursor();
+          cur.onsuccess = () => { const c = cur.result; if (!c) return; const t = c.value; tm.put({ id: String(t.id), savedAt: t.savedAt || 1, ch: (t.chapters || []).length }); c.continue(); };
+        }
       };
       r.onsuccess = () => { this.db = r.result; this.db.onversionchange = () => { this.db.close(); showErr('Die Datenbank wurde in einem anderen Tab aktualisiert – bitte diese Seite neu laden.'); }; res(); };
       r.onerror = () => rej(r.error || new Error('Datenbank nicht verfügbar'));
@@ -648,7 +655,7 @@ const DB = {
       let t, out;
       try { t = this.db.transaction(stores, mode); out = fn(t); } catch (e) { try { t && t.abort(); } catch {} return rej(e); }
       t.oncomplete = () => {
-        if (mode === 'readwrite' && [].concat(stores).some(s => s !== 'texts') && SYNC) SYNC.changed();
+        if (mode === 'readwrite' && [].concat(stores).some(s => s !== 'texts' && s !== 'tmeta') && SYNC) SYNC.changed();
         res(out instanceof IDBRequest ? out.result : out);
       };
       t.onerror = t.onabort = () => rej(t.error || new Error('Speicherfehler'));
@@ -658,26 +665,28 @@ const DB = {
   keys: s => DB.run(s, 'readonly', t => t.objectStore(s).getAllKeys()),
   get: (s, k) => DB.run(s, 'readonly', t => t.objectStore(s).get(k)),
   putWorks: list => DB.run('works', 'readwrite', t => { const o = t.objectStore('works'); list.forEach(w => o.put(w)); }),
-  putText: x => DB.run('texts', 'readwrite', t => t.objectStore('texts').put(x)),
-  delText: id => DB.run('texts', 'readwrite', t => t.objectStore('texts').delete(id)),
-  delWorks: ids => DB.run(['works', 'texts'], 'readwrite', t => { ids.forEach(id => { t.objectStore('works').delete(id); t.objectStore('texts').delete(id); }); }),
+  putText: x => DB.run(['texts', 'tmeta'], 'readwrite', t => { t.objectStore('texts').put(x); t.objectStore('tmeta').put(tmetaOf(x)); }),
+  delText: id => DB.run(['texts', 'tmeta'], 'readwrite', t => { t.objectStore('texts').delete(id); t.objectStore('tmeta').delete(id); }),
+  delWorks: ids => DB.run(['works', 'texts', 'tmeta'], 'readwrite', t => { ids.forEach(id => { t.objectStore('works').delete(id); t.objectStore('texts').delete(id); t.objectStore('tmeta').delete(id); }); }),
   putMeta: (tagInfo, groups) => DB.run('meta', 'readwrite', t => { const o = t.objectStore('meta'); o.put(tagInfo, 'tagInfo'); o.put(groups, 'groups'); }),
   replaceAll: (works, tagInfo, groups) => DB.run(['works', 'meta'], 'readwrite', t => {
     const o = t.objectStore('works'); o.clear(); works.forEach(w => o.put(w));
     const m = t.objectStore('meta'); m.put(tagInfo, 'tagInfo'); m.put(groups, 'groups');
   }),
 };
+const tmetaOf = t => ({ id: String(t.id), savedAt: t.savedAt || 1, ch: (t.chapters || []).length });
 let persistAsked = false;
 function askPersist() { if (persistAsked) return; persistAsked = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {} }
 async function saveWorks(list) { try { await DB.putWorks(list); askPersist(); } catch (e) { storageError(e); throw e; } }
 async function saveMeta() { try { await DB.putMeta(S.tagInfo, S.groups); } catch (e) { storageError(e); throw e; } }
-async function saveText(t) { try { await DB.putText(t); S.textIds.add(t.id); askPersist(); } catch (e) { storageError(e); throw e; } }
+async function saveText(t) { try { t.id = String(t.id); await DB.putText(t); S.textIds.add(t.id); S.tmeta.set(t.id, tmetaOf(t)); askPersist(); } catch (e) { storageError(e); throw e; } }
+async function dropLocalText(id) { await DB.delText(id); S.textIds.delete(id); S.tmeta.delete(id); }
 
 /* =====================================================================
    Zustand
    ===================================================================== */
 const S = {
-  works: new Map(), tagInfo: {}, groups: [], textIds: new Set(),
+  works: new Map(), tagInfo: {}, groups: [], textIds: new Set(), tmeta: new Map(),
   view: 'works', shown: 0, filtered: [],
   F: Object.assign({ q: '', status: '', fav: false, newc: false, text: false, gone: false, showBlocked: false, complete: '', ratings: [], words: '', inc: [], exc: [], group: '', sort: 'added' }, lsGet('filters', {})),
   T: Object.assign({ type: '', group: '', onlySet: false, noGroup: false, showAlias: false, sort: 'count', q: '' }, lsGet('tagview', {})),
@@ -765,11 +774,12 @@ async function storeWork(parsed, opts = {}) {
   const old = S.works.get(parsed.work.id);
   const w = mergeWork(old, parsed.work, true);
   if (parsed.text) {
-    w.textAt = Date.now(); w.textChapters = parsed.text.chapters.length;
+    w.textAt = Date.now(); w.textChapters = parsed.text.chapters.length; delete w.textDel;
     await saveText(parsed.text);
   }
   await saveWorks([w]);
   S.works.set(w.id, w); invalidateTags();
+  if (parsed.text) TextSync.soon();
   if (!opts.noRender) { rebuildDatalist(); refresh(); }
   const extra = old ? (w.newFrom && old.chapters < w.chapters ? ` (neu: Kap. ${old.chapters + 1}–${w.chapters})` : ' (aktualisiert)') : '';
   if (!opts.quiet) toast(`✓ ${w.title}${extra}`);
@@ -882,6 +892,143 @@ function queueList(url, maxPages, withText) {
 }
 
 /* =====================================================================
+   Texte überall: Abgleich mit dem privaten Repo ao3-texte
+   - Token/Owner kommen aus dem Sync der Startseite (ToolSync.readConfig), kein eigenes Token-Feld
+   - pro Werk eine gzip-Datei t/<letzte 2 Ziffern>/<id>.json.gz
+   - am Werk (synchronisiert): textCloud = { at, sha, ch } (Stand in der Cloud), textDel = überall gelöscht am
+   - lokal: tmeta = { id, savedAt, ch } – neuer als die Cloud → hochladen, älter/fehlt → herunterladen
+   ===================================================================== */
+const TEXT_REPO = 'ao3-texte';
+const TextSync = {
+  running: false, again: false, timer: 0, state: 'idle', msg: '', checked: false, up: 0, down: 0, todoUp: 0, todoDown: 0,
+  cfg() { const c = window.ToolSync && ToolSync.readConfig && ToolSync.readConfig(); return c ? { owner: c.owner, repo: TEXT_REPO, branch: 'main', token: c.token, path: '' } : null; },
+  path: id => `t/${String(id).slice(-2).padStart(2, '0')}/${id}.json.gz`,
+  soon(ms = 4000) { clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
+  set(state, msg) { this.state = state; this.msg = msg || ''; renderTextState(); },
+  async gz(str) { return new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer(); },
+  async gunzip(buf) { return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); },
+  b64(buf) { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); },
+  h(c, accept) { return ToolSync.github.headers(c, accept); },
+  url(c, id) { return ToolSync.github.fileUrl(c, this.path(id)); },
+  async fail(r, what) {
+    if (r.status === 404 || r.status === 403 && !/rate limit/i.test(await r.clone().text().catch(() => ''))) return err('noaccess', `Kein Zugriff auf das Repo ${TEXT_REPO}. Auf GitHub beim Token unter „Repository access“ auch ${TEXT_REPO} freigeben (Contents: Read and write).`);
+    return ToolSync.github.fail(r, what);
+  },
+  async remote(c, id) {   // Text aus der Cloud oder null
+    const r = await fetch(this.url(c, id) + '?ref=main', { headers: this.h(c, 'application/vnd.github.raw+json'), cache: 'no-store' });
+    if (r.status === 404) return null;
+    if (!r.ok) throw await this.fail(r, 'Text laden');
+    const t = JSON.parse(await this.gunzip(await r.arrayBuffer()));
+    if (!t || !Array.isArray(t.chapters)) throw err('parse', 'Text in der Cloud ist beschädigt');
+    t.id = String(id);
+    t.chapters = t.chapters.map(ch => ({ ...ch, html: sanitize(ch.html), notes: sanitize(ch.notes), end: sanitize(ch.end) }));
+    t.notes = sanitize(t.notes); t.end = sanitize(t.end);
+    return t;
+  },
+  async remoteSha(c, id) {
+    const r = await fetch(this.url(c, id) + '?ref=main', { headers: this.h(c), cache: 'no-store' });
+    if (r.status === 404) return null;
+    if (!r.ok) throw await this.fail(r, 'Lesen');
+    return (await r.json()).sha;
+  },
+  async upload(c, w, t) {
+    const content = this.b64(await this.gz(JSON.stringify(t)));
+    let sha = w.textCloud && w.textCloud.sha;
+    for (let i = 0; i < 2; i++) {
+      const body = { message: `Text ${w.id}`, content, branch: 'main' }; if (sha) body.sha = sha;
+      const r = await fetch(this.url(c, w.id), { method: 'PUT', headers: { ...this.h(c), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (r.ok) return (await r.json()).content.sha;
+      if ((r.status === 409 || r.status === 422) && i === 0) {
+        // Datei gibt es schon (anderes Gerät war schneller): nur überschreiben, wenn unser Text neuer ist
+        const other = await this.remote(c, w.id);
+        if (other && (other.savedAt || 0) >= (t.savedAt || 0)) return { adopt: other, sha: await this.remoteSha(c, w.id) };
+        sha = await this.remoteSha(c, w.id); continue;
+      }
+      throw await this.fail(r, 'Text hochladen');
+    }
+  },
+  async remove(id) {   // Text überall löschen (beim Löschen eines Werks / „Text löschen“)
+    const c = this.cfg(); if (!c) return;
+    try {
+      const sha = await this.remoteSha(c, id); if (!sha) return;
+      await fetch(this.url(c, id), { method: 'DELETE', headers: { ...this.h(c), 'Content-Type': 'application/json' }, body: JSON.stringify({ message: `Text ${id} gelöscht`, sha, branch: 'main' }) });
+    } catch (e) { /* bleibt als verwaiste Datei liegen – stört nicht */ }
+  },
+  todo() {
+    const up = [], down = [], drop = [];
+    for (const w of S.works.values()) {
+      const tm = S.tmeta.get(w.id), cl = w.textCloud;
+      if (w.textDel && tm && tm.savedAt <= w.textDel) { drop.push(w.id); continue; }
+      if (tm && (!cl || tm.savedAt > cl.at)) up.push(w.id);
+      else if (cl && (!tm || tm.savedAt < cl.at) && !(w.textDel && cl.at <= w.textDel)) down.push(w.id);
+    }
+    for (const id of S.tmeta.keys()) if (!S.works.has(id)) drop.push(id);   // Werk woanders gelöscht
+    return { up, down, drop };
+  },
+  // Einen Text sofort holen (beim Öffnen im Leser)
+  async fetchNow(id) {
+    const c = this.cfg(); const w = S.works.get(id);
+    if (!c || !w || !w.textCloud) return false;
+    const t = await this.remote(c, id); if (!t) return false;
+    t.savedAt = Math.max(t.savedAt || 0, w.textCloud.at); await saveText(t); return true;
+  },
+  async run() {
+    if (this.running) { this.again = true; return; }
+    const c = this.cfg();
+    if (!c) return this.set('off', 'GitHub-Sync nicht eingerichtet – Texte nur auf diesem Gerät');
+    if (!window.CompressionStream || !window.DecompressionStream) return this.set('error', 'Dieser Browser kann keine Texte abgleichen (zu alt)');
+    if (!navigator.onLine) return this.set('offline', 'offline – Texte werden später abgeglichen');
+    this.running = true;
+    try {
+      if (!this.checked) {
+        const r = await fetch(ToolSync.github.repoUrl(c), { headers: this.h(c), cache: 'no-store' });
+        if (!r.ok) throw r.status === 401 ? err('auth', 'Token ungültig – auf der Startseite neu eintragen') : await this.fail(r, 'Repo prüfen');
+        this.checked = true;
+      }
+      do {
+        this.again = false;
+        const { up, down, drop } = this.todo();
+        for (const id of drop) { try { await dropLocalText(id); } catch {} }
+        this.todoUp = up.length; this.todoDown = down.length; this.up = 0; this.down = 0;
+        for (const id of up) {
+          const w = S.works.get(id); if (!w) continue;
+          this.set('busy', `lade Texte hoch (${++this.up}/${up.length})`);
+          const t = await DB.get('texts', id); if (!t) { S.tmeta.delete(id); S.textIds.delete(id); continue; }
+          const res = await this.upload(c, w, t);
+          if (res && res.adopt) {
+            await saveText(res.adopt);
+            await updateWork(id, { textCloud: { at: res.adopt.savedAt || Date.now(), sha: res.sha, ch: res.adopt.chapters.length }, textAt: w.textAt || Date.now(), textChapters: res.adopt.chapters.length }, { silent: true });
+          } else {
+            await updateWork(id, { textCloud: { at: t.savedAt, sha: res, ch: t.chapters.length }, textDel: undefined }, { silent: true });
+          }
+          await sleep(900);   // GitHub: höchstens ~80 Schreibvorgänge pro Minute
+        }
+        for (const id of down) {
+          const w = S.works.get(id); if (!w || !w.textCloud) continue;
+          this.set('busy', `hole Texte (${++this.down}/${down.length})`);
+          const t = await this.remote(c, id);
+          if (t) { t.savedAt = Math.max(t.savedAt || 0, w.textCloud.at); await saveText(t); }
+          else await updateWork(id, { textCloud: undefined }, { silent: true });   // Datei fehlt: Stand zurücksetzen, ein Gerät mit Text lädt neu hoch
+          await sleep(150);
+        }
+        if (up.length || down.length || drop.length) refreshSoon();
+      } while (this.again);
+      this.set('ok', 'Texte auf allen Geräten aktuell');
+    } catch (e) {
+      this.set('error', e.message || String(e));
+      if (e.retry || e.code === 'net' || e instanceof TypeError) this.soon(120000);
+    } finally { this.running = false; }
+  }
+};
+function renderTextState() {
+  const el = $('#tsState'); if (!el) return;
+  const T = TextSync;
+  el.textContent = T.state === 'busy' ? `☁︎ ${T.msg}` : T.state === 'error' ? `⚠ Texte: ${T.msg}` : T.state === 'off' ? '☁︎ Texte nur auf diesem Gerät' : '';
+  el.className = 'small ' + (T.state === 'error' ? 'danger' : 'muted');
+  el.title = T.msg;
+}
+
+/* =====================================================================
    Empfang vom Lesezeichen / AO3-Knopf (postMessage aus archiveofourown.org)
    ===================================================================== */
 let ready = false; const inbox = [];
@@ -984,7 +1131,7 @@ function cardHtml(w) {
     ${w.summary ? `<div class="sum">${sanitize(w.summary)}</div>` : ''}
     <div class="cf"><span><b>${fmtN(w.words)}</b> Wörter</span><span>Kap. <b>${w.chapters || 1}/${w.chaptersTotal ?? '?'}</b></span>${w.kudos ? `<span>♡ ${fmtN(w.kudos)}</span>` : ''}<span>${w.complete ? 'abgeschlossen' : 'aktualisiert'} ${fmtD(w.updated)}</span>
       ${w.series.length ? `<span>📚 ${esc(w.series[0].name)}${w.series[0].part ? ' #' + w.series[0].part : ''}</span>` : ''}
-      ${hasText ? `<span class="badge ${partial ? 'part' : 'txt'}">${partial ? `Text ${w.textChapters}/${w.chapters} Kap.` : 'Text gespeichert'}</span>` : (w.textAt ? '<span class="badge part" title="Auf einem anderen Gerät gespeichert">Text fehlt hier</span>' : '')}
+      ${hasText ? `<span class="badge ${partial ? 'part' : 'txt'}">${partial ? `Text ${w.textChapters}/${w.chapters} Kap.` : 'Text gespeichert'}</span>` : (w.textCloud ? '<span class="badge txt" title="Liegt in der Cloud, wird auf dieses Gerät geholt">Text in der Cloud</span>' : (w.textAt ? '<span class="badge part" title="Auf einem anderen Gerät gespeichert, noch nicht hochgeladen">Text fehlt hier</span>' : ''))}
       ${w.newFrom ? `<span class="badge new">Neu ab Kap. ${w.newFrom}</span>` : ''}${w.gone ? '<span class="badge gone">auf AO3 gelöscht</span>' : ''}${w.restricted ? '<span title="Nur für angemeldete Nutzer">🔒</span>' : ''}</div>
   </article>`;
 }
@@ -1075,19 +1222,20 @@ async function updateWork(id, patch, opts = {}) {
 function openDetail(id) {
   const w = S.works.get(id); if (!w) return;
   const hasText = S.textIds.has(w.id);
+  const canRead = hasText || !!w.textCloud;
   const tags = workTags(w);
   const byType = t => tags.filter(x => x.t === t && t !== 'own').map(x => tagHtml(x.c, x.t, { all: true })).join(', ');
   const m = openModal(`
     <h2>${esc(w.title)}</h2>
     <div class="muted">von ${w.authors.map(a => a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.name)}</a>` : esc(a.name)).join(', ')}</div>
     <div class="row" style="margin-top:12px">
-      ${hasText ? `<button class="primary" data-act="read">📖 ${w.readCh ? `Weiterlesen (Kap. ${w.readCh})` : 'Lesen'}</button>` : ''}
+      ${canRead ? `<button class="primary" data-act="read">📖 ${w.readCh ? `Weiterlesen (Kap. ${w.readCh})` : 'Lesen'}</button>` : ''}
       <a href="${AO3}/works/${esc(w.id)}" target="_blank" rel="noopener noreferrer"><button>Auf AO3 öffnen ↗</button></a>
       <button data-act="refetch" title="Metadaten und Text neu von AO3 laden (Tampermonkey-Skript nötig)">🔄 ${hasText ? 'Aktualisieren' : 'Text laden'}</button>
       ${w.newFrom ? `<button data-act="seen">✓ Neue Kapitel gesehen</button>` : ''}
     </div>
     ${w.gone ? `<div class="note warn" style="margin-top:12px">Dieses Werk war beim letzten Abruf auf AO3 nicht mehr erreichbar (${fmtTs(w.gone)}).${hasText ? ' Der Text ist hier gesichert.' : ''}</div>` : ''}
-    ${!hasText && w.textAt ? `<div class="note" style="margin-top:12px">Der Text wurde auf einem anderen Gerät gespeichert (Texte werden nicht synchronisiert). Hier neu laden: 🔄 oder Lesezeichen auf AO3.</div>` : ''}
+    ${!hasText && w.textAt && !w.textCloud ? `<div class="note" style="margin-top:12px">Der Text liegt auf einem anderen Gerät und ist noch nicht hochgeladen – das passiert, sobald das Archiv dort mit eingerichtetem Sync geöffnet ist. Sonst hier neu laden: 🔄 oder Lesezeichen auf AO3.</div>` : ''}
 
     <h3>Meine Angaben</h3>
     <div class="row">
@@ -1123,11 +1271,11 @@ function openDetail(id) {
       ${w.series.length ? `<dt>Serie</dt><dd>${w.series.map(s => `<a href="${AO3}/series/${esc(s.id)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>${s.part ? ' (Teil ' + s.part + ')' : ''}`).join(', ')}</dd>` : ''}
       <dt>Kudos · Hits</dt><dd>${fmtN(w.kudos)} · ${fmtN(w.hits)}${w.bookmarks ? ' · ' + fmtN(w.bookmarks) + ' Lesezeichen' : ''}${w.comments ? ' · ' + fmtN(w.comments) + ' Kommentare' : ''}</dd>
       <dt>Gespeichert</dt><dd>${fmtTs(w.addedAt)}${w.fetchedAt ? ' · zuletzt abgerufen ' + fmtTs(w.fetchedAt) : ''}</dd>
-      <dt>Text</dt><dd>${hasText ? `${w.textChapters || '?'} Kapitel auf diesem Gerät` : 'nicht auf diesem Gerät'}</dd>
+      <dt>Text</dt><dd>${hasText ? `${(S.tmeta.get(w.id) || {}).ch || w.textChapters || '?'} Kapitel auf diesem Gerät` : 'nicht auf diesem Gerät'}${w.textCloud ? ' · in der Cloud ✓' : ''}</dd>
     </dl>
     <h3>Mehr</h3>
     <div class="row">
-      ${hasText ? '<button data-act="dlhtml">⬇ Als HTML-Datei</button><button data-act="deltext">Text löschen (Metadaten behalten)</button>' : ''}
+      ${hasText ? '<button data-act="dlhtml">⬇ Als HTML-Datei</button>' : ''}${hasText || w.textCloud ? '<button data-act="deltext">Text überall löschen (Metadaten behalten)</button>' : ''}
       <button data-act="delete" class="danger">Werk löschen</button>
     </div>`, 'wide');
   const wrap = m.parentElement;
@@ -1147,14 +1295,17 @@ function openDetail(id) {
     else if (act === 'tagsettings') { openWorkTags(id); }
     else if (act === 'dlhtml') exportHtml(id);
     else if (act === 'deltext') {
-      if (!confirm('Gespeicherten Text dieses Werks auf diesem Gerät löschen? Metadaten, Tags und Angaben bleiben.')) return;
-      try { await DB.delText(id); S.textIds.delete(id); await updateWork(id, { textAt: undefined, textChapters: undefined }); } catch (e2) { storageError(e2); }
+      if (!confirm('Text dieses Werks auf allen Geräten und in der Cloud löschen? Metadaten, Tags und Angaben bleiben.')) return;
+      try { await dropLocalText(id); await updateWork(id, { textAt: undefined, textChapters: undefined, textCloud: undefined, textDel: Date.now() }); } catch (e2) { storageError(e2); }
+      TextSync.remove(id);
       closeModal(wrap); openDetail(id);
     }
     else if (act === 'delete') {
       if (!confirm(`„${cur().title}“ mit allen Angaben und dem Text löschen?`)) return;
+      const hadCloud = !!cur().textCloud;
       try { await DB.delWorks([id]); } catch (e2) { storageError(e2); return; }
-      S.works.delete(id); S.textIds.delete(id); invalidateTags(); closeModal(wrap); rebuildDatalist(); refresh(); toast('Gelöscht');
+      S.works.delete(id); S.textIds.delete(id); S.tmeta.delete(id);
+      if (hadCloud) TextSync.remove(id); invalidateTags(); closeModal(wrap); rebuildDatalist(); refresh(); toast('Gelöscht');
     }
   });
   $('#dStatus', m).onchange = e => updateWork(id, { status: e.target.value });
@@ -1218,6 +1369,11 @@ function applyReaderStyle() {
 }
 async function openReader(id) {
   let t; try { t = await DB.get('texts', id); } catch (e) { return storageError(e); }
+  const cw = S.works.get(id);
+  if ((!t || (cw.textCloud && (S.tmeta.get(id) || {}).savedAt < cw.textCloud.at)) && cw.textCloud) {
+    toast('Hole Text aus der Cloud …', 2000);
+    try { if (await TextSync.fetchNow(id)) t = await DB.get('texts', id); } catch (e) { if (!t) return showErr('Text konnte nicht geladen werden: ' + e.message); }
+  }
   if (!t || !t.chapters.length) return toast('Kein Text gespeichert');
   const w = S.works.get(id);
   R.id = id; R.text = t;
@@ -1612,8 +1768,8 @@ function checkUpdates() {
 }
 function loadMissing() {
   if (!S.bridge) return openAdd('bm', 'Zum Laden der Texte braucht es das Tampermonkey-Skript – oder öffne die Werke auf AO3 und tippe dort auf das Lesezeichen.');
-  const list = [...S.works.values()].filter(w => !w.gone && (!S.textIds.has(w.id) || (w.textChapters && w.textChapters < w.chapters)));
-  if (!list.length) return toast('Alle Texte sind vorhanden');
+  const list = [...S.works.values()].filter(w => !w.gone && ((!S.textIds.has(w.id) && !w.textCloud) || ((w.textCloud ? w.textCloud.ch : (S.tmeta.get(w.id) || {}).ch || 0) < w.chapters)));
+  if (!list.length) { TextSync.run(); return toast('Alle Texte sind vorhanden'); }
   if (!confirm(`${list.length} Werke ohne (vollständigen) Text auf diesem Gerät laden? Etwa ${Math.ceil(list.length * REQ_DELAY / 60000)} Minuten.`)) return;
   list.forEach(w => queueWork(w.id, `Text: „${w.title}“`));
 }
@@ -1634,10 +1790,10 @@ async function importBackup(file) {
     const ti = { ...S.tagInfo, ...(d.tagInfo || {}) };
     const groups = [...S.groups]; for (const g of d.groups || []) if (g && g.id && !groups.some(x => x.id === g.id)) groups.push(g);
     await DB.putMeta(ti, groups);
-    for (const t of d.texts || []) if (t && t.id && Array.isArray(t.chapters)) { t.chapters = t.chapters.map(c => ({ ...c, html: sanitize(c.html), notes: sanitize(c.notes), end: sanitize(c.end) })); t.notes = sanitize(t.notes); t.end = sanitize(t.end); await DB.putText(t); S.textIds.add(String(t.id)); }
+    for (const t of d.texts || []) if (t && t.id && Array.isArray(t.chapters)) { t.chapters = t.chapters.map(c => ({ ...c, html: sanitize(c.html), notes: sanitize(c.notes), end: sanitize(c.end) })); t.notes = sanitize(t.notes); t.end = sanitize(t.end); t.savedAt = t.savedAt || Date.now(); await saveText(t); }
     works.forEach(w => S.works.set(w.id, w)); S.tagInfo = ti; S.groups = groups;
   } catch (e) { storageError(e); toast('Backup nur teilweise eingespielt – siehe Fehlermeldung', 6000); }
-  invalidateTags(); rebuildDatalist(); refresh(); toast('✓ Backup eingespielt');
+  invalidateTags(); rebuildDatalist(); refresh(); toast('✓ Backup eingespielt'); TextSync.soon(1000);
 }
 async function showStorage() {
   let est = null; try { est = navigator.storage && await navigator.storage.estimate(); } catch {}
@@ -1651,14 +1807,14 @@ async function showStorage() {
     <dl class="kv" style="margin-top:12px">
       <dt>Werke</dt><dd><b>${fmtN(ws.length)}</b> · ${by()}</dd>
       <dt>Wörter</dt><dd>${fmtN(words)} gesamt · ${fmtN(readWords)} gelesen</dd>
-      <dt>Texte</dt><dd>${fmtN(S.textIds.size)} Werke mit Text auf diesem Gerät</dd>
+      <dt>Texte</dt><dd>${fmtN(S.textIds.size)} Werke mit Text auf diesem Gerät · ${fmtN(ws.filter(w => w.textCloud).length)} in der Cloud${TextSync.msg ? ` · ${esc(TextSync.msg)}` : ''}</dd>
       <dt>Tags</dt><dd>${fmtN(st.size)} · ${Object.values(S.tagInfo).filter(v => v.alias).length} zusammengefasst · ${S.groups.length} Gruppen</dd>
       <dt>Speicher</dt><dd>${est ? `${(est.usage / 1048576).toFixed(1)} MB von ${(est.quota / 1048576 / 1024).toFixed(1)} GB belegt (alle Tools unter dieser Adresse)` : 'unbekannt'} · dauerhaft: ${persisted ? 'ja ✓' : 'nein'}</dd>
     </dl>
     <h3>Häufigste Fandoms</h3><div class="small">${top('fandom')}</div>
     <h3>Häufigste Beziehungen</h3><div class="small">${top('relationship')}</div>
     <h3>Häufigste zusätzliche Tags</h3><div class="small">${top('freeform')}</div>
-    <p class="muted small" style="margin-top:16px">Metadaten, Angaben und Tag-Ordnung werden über den GitHub-Sync der Startseite abgeglichen. Die Texte bleiben auf jedem Gerät für sich (zu groß fürs Daten-Repo) – auf einem neuen Gerät mit „Fehlende Texte laden“ oder per Backup mit Texten holen.</p>`);
+    <p class="muted small" style="margin-top:16px">Metadaten, Angaben und Tag-Ordnung laufen über den GitHub-Sync der Startseite. Die Texte liegen zusätzlich komprimiert im privaten Repo <code>${TEXT_REPO}</code> und werden auf jedes Gerät mit eingerichtetem Sync geholt (auch in die Home-Bildschirm-App).</p>`);
 }
 function showHelp() {
   openModal(`<h2>Anleitung</h2><div class="help">
@@ -1684,7 +1840,7 @@ function showHelp() {
       <li>📖 Lesen: der Lesestand (Kapitel und Stelle) wird gemerkt. Neue Kapitel werden mit „Neu ab Kap. X“ markiert.</li>
     </ul>
     <h3>Daten</h3>
-    <p>Alles liegt lokal im Browser (IndexedDB <code>ao3-archiv</code>). Werke, Angaben und Tag-Ordnung laufen über den GitHub-Sync der Startseite (☁︎ unten links); Texte bleiben pro Gerät. Backup über das Menü ⋯.</p>
+    <p>Alles liegt lokal im Browser (IndexedDB <code>ao3-archiv</code>). Werke, Angaben und Tag-Ordnung laufen über den GitHub-Sync der Startseite (☁︎ unten links). Die Texte werden über das private Repo <code>${TEXT_REPO}</code> auf alle Geräte geholt – dafür muss der Token auf der Startseite auch dieses Repo dürfen. Backup über das Menü ⋯.</p>
   </div>`);
 }
 
@@ -1800,9 +1956,10 @@ function bind() {
    Start & Sync
    ===================================================================== */
 async function loadAll() {
-  const [works, ti, groups, textIds] = await Promise.all([DB.all('works'), DB.get('meta', 'tagInfo'), DB.get('meta', 'groups'), DB.keys('texts')]);
+  const [works, ti, groups, tm] = await Promise.all([DB.all('works'), DB.get('meta', 'tagInfo'), DB.get('meta', 'groups'), DB.all('tmeta')]);
   S.works = new Map(works.map(w => [String(w.id), normWork(w)]));
-  S.tagInfo = ti || {}; S.groups = groups || []; S.textIds = new Set(textIds.map(String));
+  S.tagInfo = ti || {}; S.groups = groups || [];
+  S.tmeta = new Map(tm.map(x => [String(x.id), x])); S.textIds = new Set(S.tmeta.keys());
   invalidateTags();
 }
 function initSync() {
@@ -1813,6 +1970,19 @@ function initSync() {
     shards: 16,
     stampDelay: 1200,
     get: () => ({ works: [...S.works.values()], tagInfo: S.tagInfo, groups: S.groups }),
+    // Stand der Texte in der Cloud nie durch eine ältere Fassung des Werks verlieren
+    mergeItem: (coll, l, r, { remoteWins }) => {
+      if (coll !== 'works') return null;
+      const base = remoteWins ? r : l;
+      const lc = (l.textCloud || {}).at || 0, rc = (r.textCloud || {}).at || 0;
+      const tc = lc >= rc ? l.textCloud : r.textCloud, td = Math.max(l.textDel || 0, r.textDel || 0) || undefined;
+      const keepTc = td && tc && tc.at <= td ? undefined : tc;
+      if (((base.textCloud || {}).at || 0) === ((keepTc || {}).at || 0) && (base.textDel || 0) === (td || 0)) return null;
+      const m = { ...base, textCloud: keepTc, textDel: td };
+      if (!keepTc) delete m.textCloud; if (!td) delete m.textDel;
+      return m;
+    },
+    onStatus: st => { if (st === 'ok') TextSync.soon(1500); },
     apply: async d => {
       await saveReadPos(true);
       const works = (d.works || []).filter(w => w && w.id).map(w => normWork({ ...w }));
@@ -1822,11 +1992,14 @@ function initSync() {
       invalidateTags(); rebuildDatalist();
       // offene Ansichten auf die neuen Objekte zeigen lassen
       if (R.id && !S.works.has(R.id)) closeReader();
+      TextSync.soon(1500);
       if (!modals.length) refresh(); else refreshSoon();
       return true;
     }
   });
   SYNC && SYNC.start();
+  if (!SYNC || !TextSync.cfg()) TextSync.run();   // ohne Sync: Hinweis anzeigen
+  addEventListener('online', () => TextSync.soon(2000));
 }
 (async function start() {
   bind();

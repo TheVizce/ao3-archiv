@@ -18,4 +18,4 @@ Zusammenfassen (Schreibweisen, A/B – B/A, mit Vorschlägen), eigene Gruppen mi
 - `userscripts/ao3-archiv.user.js` – Bridge (nur GET an archiveofourown.org) und Knopf auf AO3
 
 ## Daten
-Lokal im Browser (IndexedDB `ao3-archiv`, UI-Einstellungen in localStorage mit Präfix `ao3archiv.`). Werke, Angaben und Tag-Ordnung laufen über den gemeinsamen GitHub-Sync der [Startseite](https://thevizce.github.io/startseite/); Texte bleiben pro Gerät. Backup/Restore über das Menü ⋯.
+Lokal im Browser (IndexedDB `ao3-archiv`, UI-Einstellungen in localStorage mit Präfix `ao3archiv.`). Werke, Angaben und Tag-Ordnung laufen über den gemeinsamen GitHub-Sync der [Startseite](https://thevizce.github.io/startseite/). Die Texte liegen komprimiert im privaten Repo `TheVizce/ao3-texte` und werden auf jedes Gerät mit eingerichtetem Sync geholt (auch die Home-Bildschirm-App). Der Token auf der Startseite muss dafür auch `ao3-texte` dürfen. Backup/Restore über das Menü ⋯.

@@ -1757,11 +1757,12 @@ function langCode(w) { const l = String((w && w.language) || '').toLowerCase().t
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const TTS = {
   ok: 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
-  on: false, playing: false, paras: [], i: 0, chunks: [], ci: 0, token: 0, lang: 'en', timer: 0, stopAtChapter: false, lock: null, advancing: false,
+  on: false, playing: false, paras: [], i: 0, chunks: [], ci: 0, token: 0, lang: 'en', timer: 0, stopAtChapter: false, lock: null, advancing: false, voice: null,
   voices() { try { return speechSynthesis.getVoices() || []; } catch { return []; } },
   voiceFor(lang) {
     const vs = this.voices(), saved = (RS.voice || {})[lang];
-    const v = saved && vs.find(x => x.voiceURI === saved); if (v) return v;
+    const v = saved && (vs.find(x => x.voiceURI === saved) || vs.find(x => x.name === saved)); if (v) return v;
+    if (saved && this.voice && this.voice.voiceURI === saved) return this.voice;   // Liste gerade leer/unvollständig: bei der Stimme bleiben
     const score = x => (/premium|enhanced|erweitert|natural|neural|online/i.test(x.name) ? 4 : 0) + (x.default ? 1 : 0) + (/^(Google|Microsoft)/.test(x.name) ? 1 : 0);
     return vs.filter(x => x.lang.toLowerCase().replace('_', '-').startsWith(lang)).sort((a, b) => score(b) - score(a))[0] || null;
   },
@@ -1788,10 +1789,12 @@ const TTS = {
   },
   open() {
     if (!this.ok) return toast('Dieser Browser kann nicht vorlesen');
-    this.on = true; this.lang = langCode(S.works.get(R.id));
+    this.on = true; this.lang = langCode(S.works.get(R.id)); this.voice = null;
     $('#ttsBar').classList.remove('hidden'); $('#reader').classList.add('tts'); $('#reader').classList.remove('immersive');
-    $('#ttsRate').value = String(RS.rate || 1); this.fillVoices();
-    if (!this.voiceFor(this.lang) && this.voices().length) toast('Keine Stimme für diese Sprache gefunden – es wird die Standardstimme benutzt', 5000);
+    $('#ttsRate').value = String(RS.rate || 1);
+    this.pin();
+    this.fillVoices();
+    if (!this.voice && this.voices().length) toast('Keine Stimme für diese Sprache gefunden – es wird die Standardstimme benutzt', 5000);
     this.play(true);
   },
   play(fromVisible) {
@@ -1814,11 +1817,17 @@ const TTS = {
     this.chunks = this.split(el.textContent.replace(/\s+/g, ' ').trim()); this.ci = 0;
     this.speakChunk();
   },
+  // Stimme einmal festlegen und für die Sprache merken – sonst kann der Browser beim Nachladen der Stimmenliste mitten im Text wechseln
+  pin() {
+    const v = this.voiceFor(this.lang);
+    if (v) { this.voice = v; if ((RS.voice || {})[this.lang] !== v.voiceURI) { RS.voice = { ...(RS.voice || {}), [this.lang]: v.voiceURI }; lsSet('reader', RS); } }
+  },
   speakChunk() {
     const tok = ++this.token;
+    if (!this.voice) this.pin();
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(this.chunks[this.ci] || '');
-    const v = this.voiceFor(this.lang); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = this.lang;
+    const v = this.voice; if (v) { u.voice = v; u.lang = v.lang; } else u.lang = this.lang;
     u.rate = +RS.rate || 1;
     u.onend = () => {
       if (tok !== this.token || !this.playing) return;
@@ -1868,7 +1877,7 @@ const TTS = {
   fillVoices() {
     const sel = $('#ttsVoice'), vs = this.voices(); if (!sel) return;
     if (!vs.length) { sel.innerHTML = '<option>Standardstimme</option>'; return; }
-    const cur = this.voiceFor(this.lang);
+    const cur = this.voice || this.voiceFor(this.lang);
     const mine = vs.filter(x => x.lang.toLowerCase().replace('_', '-').startsWith(this.lang)), other = vs.filter(x => !mine.includes(x));
     const opt = x => `<option value="${esc(x.voiceURI)}"${cur && cur.voiceURI === x.voiceURI ? ' selected' : ''}>${esc(x.name.replace(/\s*\(.*?\)\s*$/, ''))} · ${esc(x.lang)}</option>`;
     sel.innerHTML = (mine.length ? `<optgroup label="Passend zur Sprache">${mine.map(opt).join('')}</optgroup>` : '') + `<optgroup label="Andere Sprachen">${other.map(opt).join('')}</optgroup>`;
@@ -1877,7 +1886,15 @@ const TTS = {
   lockOff() { try { this.lock && this.lock.release(); } catch {} this.lock = null; },
   ui() { const b = $('#ttsPlay'); if (b) b.textContent = this.playing ? '⏸' : '▶'; }
 };
-if (TTS.ok) try { speechSynthesis.onvoiceschanged = () => { if (TTS.on) TTS.fillVoices(); }; } catch {}
+if (TTS.ok) try {
+  speechSynthesis.onvoiceschanged = () => {
+    if (!TTS.on) return;
+    // dieselbe Stimme aus der neuen Liste nehmen (frisches Objekt), nie eine andere
+    const fresh = TTS.voice && TTS.voices().find(x => x.voiceURI === TTS.voice.voiceURI);
+    if (fresh) TTS.voice = fresh; else if (!TTS.voice) TTS.pin();
+    TTS.fillVoices();
+  };
+} catch {}
 function readPos() { const b = $('#rbody'); const max = b.scrollHeight - b.clientHeight; return max > 4 ? Math.round(1000 * b.scrollTop / max) / 1000 : 1; }
 async function saveReadPos(force) {
   if (!R.id) return;
@@ -2590,7 +2607,7 @@ function bind() {
   $('#ttsNext').onclick = () => TTS.step(1);
   $('#ttsClose').onclick = () => TTS.stop();
   $('#ttsRate').onchange = e => { RS.rate = +e.target.value; lsSet('reader', RS); if (TTS.playing) TTS.speakChunk(); };
-  $('#ttsVoice').onchange = e => { RS.voice = { ...(RS.voice || {}), [TTS.lang]: e.target.value }; lsSet('reader', RS); if (TTS.playing) TTS.speakChunk(); };
+  $('#ttsVoice').onchange = e => { RS.voice = { ...(RS.voice || {}), [TTS.lang]: e.target.value }; lsSet('reader', RS); TTS.voice = TTS.voices().find(x => x.voiceURI === e.target.value) || null; if (TTS.playing) TTS.speakChunk(); };
   $('#ttsTimer').onchange = e => { TTS.setTimer(e.target.value); if (e.target.value) toast(e.target.value === 'chapter' ? 'Stoppt am Kapitelende' : `Stoppt in ${e.target.value} Minuten`); };
   $('#rTtsNext').onchange = e => { RS.ttsNext = e.target.checked; lsSet('reader', RS); };
   $('#rTtsNotes').onchange = e => { RS.ttsNotes = e.target.checked; lsSet('reader', RS); };

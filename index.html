@@ -1,0 +1,1843 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>AO3-Archiv</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#131315">
+<style>
+:root{--bg:#131315;--panel:#1c1c20;--panel2:#25252b;--line:#303038;--text:#ebebf0;--muted:#9c9ca8;--accent:#c8343a;--accent2:#ff6a6f;--ok:#2fbf71;--bad:#ff4d5e;--warn:#f0b429;--r:10px;
+--t-rating:#9aa0aa;--t-warning:#ff6b6b;--t-category:#9aa0aa;--t-fandom:#e0a458;--t-relationship:#f08bb4;--t-character:#7fb2ff;--t-freeform:#b6b6c2;--t-own:#5fd39a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:#4a4a55}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:hover{background:#dd4248}
+button.ghost{background:none;border-color:transparent}
+button.small{padding:4px 9px;font-size:12.5px}
+.danger{color:var(--bad)!important}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0}
+a{color:var(--accent2)}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.hidden{display:none!important}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+
+header{position:sticky;top:0;z-index:30;display:flex;gap:10px;align-items:center;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:rgba(19,19,21,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.2px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.brand svg{width:26px;height:26px;flex:none}
+.searchwrap{flex:1;min-width:0;max-width:560px}
+.searchwrap input{width:100%}
+.hbtns{display:flex;gap:8px;margin-left:auto;align-items:center}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg button{background:none;border:none;padding:5px 11px;border-radius:6px}
+.seg button.on{background:var(--accent);color:#fff}
+.menu{position:relative}
+.pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:6px;display:flex;flex-direction:column;min-width:260px;box-shadow:0 12px 32px rgba(0,0,0,.55);z-index:40}
+.pop button{background:none;border:none;text-align:left;padding:9px 10px}
+.pop button:hover{background:var(--panel2)}
+.pop hr{border:none;border-top:1px solid var(--line);margin:4px 0}
+.only-narrow{display:none}
+@media (max-width:820px){.hide-narrow{display:none!important}.only-narrow{display:inline-block}}
+@media (max-width:560px){header{flex-wrap:wrap}.searchwrap{order:5;flex-basis:100%;max-width:none}.brand .bt{display:none}}
+
+#jobbar{position:sticky;top:57px;z-index:25;display:flex;gap:10px;align-items:center;padding:7px 16px;background:#2a1d1e;border-bottom:1px solid #4a2b2e;font-size:13px}
+#jobbar .bar{flex:1;height:5px;background:#3a2a2c;border-radius:3px;overflow:hidden;min-width:60px}
+#jobbar .bar i{display:block;height:100%;background:var(--accent2);width:0;transition:width .3s}
+#errbar{background:#3b1418;border-bottom:1px solid #6b2229;color:#ffd5d8;padding:9px 16px;display:flex;gap:10px;align-items:center}
+
+#layout{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 57px)}
+aside{border-right:1px solid var(--line);padding:14px 14px 70px;position:sticky;top:57px;height:calc(100vh - 57px);overflow:auto}
+aside section{margin-bottom:18px}
+aside h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 7px;display:flex;justify-content:space-between;align-items:center}
+aside select,aside input[type=text]{width:100%}
+.check{display:flex;align-items:center;gap:8px;margin-top:7px;cursor:pointer;user-select:none}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:3px 9px;font-size:12.5px;cursor:pointer;user-select:none;max-width:100%}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.ex{background:#3a1d20;border-color:#6b2a30;color:#ffb3b8;text-decoration:line-through}
+.chip .x{opacity:.7}
+.chip .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.flist{display:flex;flex-direction:column;gap:1px}
+.flist button{display:flex;justify-content:space-between;gap:8px;background:none;border:none;border-radius:6px;padding:5px 7px;text-align:left;font-size:13px}
+.flist button:hover{background:var(--panel2)}
+.flist button.on{background:var(--panel2);color:var(--accent2)}
+.flist button span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flist .n{color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:820px){
+  #layout{grid-template-columns:1fr}
+  .ttable th{top:0;position:static}
+  aside{position:fixed;z-index:35;left:0;top:0;bottom:0;width:min(330px,88vw);height:auto;background:var(--bg);transform:translateX(-102%);transition:transform .2s;padding-top:calc(14px + env(safe-area-inset-top,0px));box-shadow:8px 0 30px rgba(0,0,0,.5)}
+  aside.open{transform:none}
+  #jobbar{top:0}
+}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:34}
+
+main{padding:14px 18px 90px;min-width:0}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar .count{font-weight:600}
+.empty{text-align:center;color:var(--muted);padding:60px 20px}
+.empty h2{color:var(--text);margin:0 0 8px}
+
+/* Werkkarten */
+#list{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.card:hover{border-color:#3d3d47}
+.ch{display:flex;gap:10px;align-items:flex-start}
+.rb{flex:none;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:#555}
+.rb.r-G{background:#5a9e3a}.rb.r-T{background:#c9a227}.rb.r-M{background:#d9792b}.rb.r-E{background:#b52a2f}.rb.r-N{background:#666}
+.tt{flex:1;min-width:0}
+.title{font-weight:700;font-size:15.5px;color:var(--text);text-decoration:none;cursor:pointer}
+.title:hover{color:var(--accent2)}
+.by{color:var(--muted)}
+.fand{font-size:12.5px;margin-top:2px}
+.fand .tg{color:var(--t-fandom)}
+.cr{display:flex;gap:6px;align-items:center;flex:none;font-size:13px}
+.pill{font-size:11.5px;border-radius:99px;padding:2px 8px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.pill.unread{color:var(--muted)}.pill.reading{color:#7fb2ff;border-color:#2f4a73}.pill.read{color:var(--ok);border-color:#24583c}.pill.paused{color:var(--warn);border-color:#5d4a17}.pill.dropped{color:var(--bad);border-color:#5f2229}
+.heart{color:#ff5c82}
+.stars{color:#f0b429;letter-spacing:-1px}
+.tags{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:12.5px;line-height:1.35}
+.tg{cursor:pointer;text-decoration:none}
+.tg:hover{text-decoration:underline}
+.tg.t-warning{color:var(--t-warning);font-weight:600}.tg.t-relationship{color:var(--t-relationship)}.tg.t-character{color:var(--t-character)}.tg.t-freeform{color:var(--t-freeform)}.tg.t-own{color:var(--t-own)}.tg.t-fandom{color:var(--t-fandom)}.tg.t-rating,.tg.t-category{color:var(--t-rating)}
+.tg.star::before{content:"★ ";color:#f0b429}
+.tg .gd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.more{color:var(--muted);cursor:pointer;font-size:12px}
+.sum{color:#cfcfd8;font-size:13px;margin-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sum p{margin:0 0 .4em}
+.cf{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:9px;font-size:12px;color:var(--muted)}
+.cf b{color:var(--text);font-weight:600}
+.badge{border-radius:5px;padding:1px 6px;font-size:11.5px;font-weight:600}
+.badge.new{background:#1f3b2a;color:#7ee2a8}
+.badge.gone{background:#3b1418;color:#ff9aa2}
+.badge.txt{background:#22283a;color:#9fb7ff}
+.badge.part{background:#3a3218;color:#f0c75e}
+body.compact .card .sum,body.compact .card .tags{display:none}
+body.compact .card{padding:9px 12px}
+
+/* Modals */
+.mwrap{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:calc(30px + env(safe-area-inset-top,0px)) 12px 30px;overflow:auto}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(760px,100%);padding:18px 20px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal.wide{width:min(980px,100%)}
+.modal h2{margin:0 34px 4px 0;font-size:19px}
+.modal h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:18px 0 7px}
+.modal .close{position:absolute;right:12px;top:12px;padding:5px 10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:12px 0 14px;flex-wrap:wrap}
+.tabs button{background:none;border:none;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--muted)}
+.tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+.note{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px}
+.note.warn{border-color:#5d4a17;background:#2a2412}
+.note.ok{border-color:#24583c;background:#15261c}
+textarea{width:100%;resize:vertical}
+.starsel span{cursor:pointer;font-size:22px;color:#4a4a55}
+.starsel span.on{color:#f0b429}
+.tline{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}
+.tline .lbl{color:var(--muted);min-width:120px}
+.revlist{max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.revlist label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.revlist label:last-child{border-bottom:none}
+.bm{display:inline-block;background:var(--accent);color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:700;cursor:grab}
+code,.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.code{display:block;background:#0d0d0f;border:1px solid var(--line);border-radius:8px;padding:8px;word-break:break-all;max-height:90px;overflow:auto;user-select:all}
+
+/* Tags-Ansicht */
+.tgroups{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ttable{width:100%;border-collapse:collapse;font-size:13.5px}
+.ttable th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);position:sticky;top:57px;background:var(--bg);z-index:2}
+.ttable td{padding:6px 8px;border-bottom:1px solid #24242a;vertical-align:middle}
+.ttable tr:hover td{background:#1a1a1e}
+.ttable .tn{cursor:pointer;font-weight:600}
+.ttable .tn:hover{color:var(--accent2)}
+.ttable .al{color:var(--muted);font-size:12px;font-weight:400}
+.ttype{font-size:11px;border-radius:4px;padding:1px 6px;background:var(--panel2);white-space:nowrap}
+.flags span{margin-right:4px}
+#bulkbar{position:sticky;bottom:12px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:9px 12px;margin-top:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.sugg{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.colors{display:flex;gap:6px;flex-wrap:wrap}
+.colors span{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+.colors span.on{border-color:#fff}
+
+/* Reader */
+#reader{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--rbg);color:var(--rfg)}
+#reader{--rbg:#161618;--rfg:#e4e4e9;--rmuted:#8d8d98}
+#reader.sepia{--rbg:#f4ecd8;--rfg:#3b3123;--rmuted:#8a7a60}
+#reader.light{--rbg:#ffffff;--rfg:#1d1d1f;--rmuted:#777}
+.rtop{display:flex;gap:8px;align-items:center;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));border-bottom:1px solid rgba(128,128,128,.25)}
+.rtop .rt{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtop button,.rbot button,.rtop select{background:transparent;color:inherit;border-color:rgba(128,128,128,.35)}
+.rtop select{max-width:38vw}
+.rtop select option{color:#000}
+#rbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.rcontent{max-width:var(--rw,720px);margin:0 auto;padding:26px 20px 60px;font-size:var(--rfs,18px);line-height:1.65;font-family:var(--rff,Georgia,serif)}
+.rcontent h2.chtitle{font-family:system-ui,sans-serif;font-size:1.2em;margin:0 0 1em}
+.rcontent .rnotes{font-size:.85em;color:var(--rmuted);border-left:3px solid rgba(128,128,128,.35);padding-left:12px;margin:0 0 1.5em}
+.rcontent img{max-width:100%;height:auto}
+.rcontent a{color:inherit}
+.rcontent table{border-collapse:collapse;max-width:100%}
+.rcontent td,.rcontent th{border:1px solid rgba(128,128,128,.35);padding:4px 6px}
+.rbot{display:flex;justify-content:space-between;gap:10px;padding:8px 12px 8px 150px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(128,128,128,.25)}
+@media (max-width:560px){#rPos{display:none}}
+a>button{color:var(--text)}
+.rset{position:absolute;right:12px;top:calc(52px + env(safe-area-inset-top,0px));background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;width:260px;z-index:2;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.rset label{display:block;margin:8px 0 4px;font-size:12px;color:var(--muted)}
+
+#toasts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast{background:#2a2a31;border:1px solid var(--line);color:var(--text);padding:9px 15px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;pointer-events:auto}
+.help p,.help li{color:#d4d4dc}
+.help h3{color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><button class="ghost only-narrow" id="btnSide" title="Filter" style="padding:5px 8px">☰</button>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#c8343a"/><path d="M14 46 L26 16 L34 16 L46 46 L38 46 L35.5 39 L24.5 39 L22 46 Z M26.8 32.5 L33.2 32.5 L30 23.5 Z" fill="#fff"/><rect x="40" y="18" width="10" height="28" rx="2" fill="#fff" opacity=".85"/></svg>
+    <span class="bt">AO3-Archiv</span></div>
+  <div class="searchwrap"><input id="q" type="search" placeholder="Suchen: Titel, Autor, Tag, Zusammenfassung …  (-wort schließt aus)" autocomplete="off"></div>
+  <div class="hbtns">
+    <div class="seg" id="viewSeg"><button data-v="works" class="on">Werke</button><button data-v="tags">Tags</button></div>
+    <button class="primary" id="btnAdd">＋<span class="hide-narrow"> Hinzufügen</span></button>
+    <div class="menu"><button id="btnMenu" title="Menü">⋯</button>
+      <div class="pop hidden" id="menuPop">
+        <button data-m="checkUpdates">🔄 Laufende Werke auf neue Kapitel prüfen</button>
+        <button data-m="loadMissing">📄 Fehlende Texte laden</button>
+        <hr>
+        <button data-m="export">💾 Backup herunterladen</button>
+        <button data-m="import">📂 Backup einspielen</button>
+        <button data-m="storage">📊 Speicher &amp; Statistik</button>
+        <hr>
+        <button data-m="help">❓ Anleitung</button>
+      </div>
+    </div>
+  </div>
+</header>
+<div id="errbar" class="hidden"><span id="errText" class="grow"></span><button class="small" id="errClose">OK</button></div>
+<div id="jobbar" class="hidden"><span id="jobText"></span><div class="bar"><i id="jobFill"></i></div><button class="small" id="jobCancel">Abbrechen</button></div>
+
+<div id="layout">
+  <aside id="side">
+    <div id="sideWorks">
+      <section><h3>Status</h3>
+        <select id="fStatus"><option value="">Alle</option></select>
+        <label class="check"><input type="checkbox" id="fFav"> nur Favoriten ♥</label>
+        <label class="check"><input type="checkbox" id="fNew"> nur mit neuen Kapiteln</label>
+        <label class="check"><input type="checkbox" id="fText"> nur mit gespeichertem Text</label>
+        <label class="check"><input type="checkbox" id="fGone"> nur auf AO3 gelöschte</label>
+        <label class="check"><input type="checkbox" id="fBlocked"> gemiedene Tags trotzdem zeigen</label>
+      </section>
+      <section><h3>Stand</h3>
+        <select id="fComplete"><option value="">Alle</option><option value="1">Abgeschlossen</option><option value="0">In Arbeit</option></select>
+      </section>
+      <section><h3>Rating</h3><div class="chips" id="fRatings"></div></section>
+      <section><h3>Länge</h3>
+        <select id="fWords"><option value="">Alle</option><option value="0-5000">unter 5.000 Wörter</option><option value="5000-20000">5.000–20.000</option><option value="20000-50000">20.000–50.000</option><option value="50000-100000">50.000–100.000</option><option value="100000-">über 100.000</option></select>
+      </section>
+      <section><h3>Tags <button class="small ghost" id="fTagHelp" title="Hilfe">?</button></h3>
+        <input type="text" id="fTagIn" list="dlTags" placeholder="Tag hinzufügen … (Enter)">
+        <div class="row small muted" style="margin-top:5px"><label class="check" style="margin:0"><input type="checkbox" id="fTagEx"> ausschließen</label></div>
+        <div class="chips" id="fTagChips" style="margin-top:7px"></div>
+      </section>
+      <section id="secGroups"><h3>Tag-Gruppen</h3><div class="flist" id="fGroups"></div></section>
+      <section><h3>Fandoms</h3><div class="flist" id="fFandoms"></div></section>
+      <section><button id="fReset" style="width:100%">Filter zurücksetzen</button></section>
+    </div>
+    <div id="sideTags" class="hidden">
+      <section><h3>Typ</h3><div class="flist" id="tTypes"></div></section>
+      <section><h3>Gruppen <button class="small" id="tAddGroup">＋ Gruppe</button></h3><div class="flist" id="tGroupList"></div></section>
+      <section><h3>Anzeigen</h3>
+        <label class="check"><input type="checkbox" id="tOnlySet"> nur Tags mit Einstellungen</label>
+        <label class="check"><input type="checkbox" id="tNoGroup"> nur Tags ohne Gruppe</label>
+        <label class="check"><input type="checkbox" id="tShowAlias"> zusammengefasste einzeln zeigen</label>
+      </section>
+      <section><button id="tSugg" style="width:100%">💡 Vorschläge zum Zusammenfassen</button></section>
+    </div>
+  </aside>
+  <main>
+    <div id="worksView">
+      <div class="toolbar">
+        <span class="count" id="wCount"></span><span class="muted small" id="wHidden"></span>
+        <span class="grow"></span>
+        <select id="sort">
+          <option value="added">Zuletzt hinzugefügt</option>
+          <option value="updated">Auf AO3 aktualisiert</option>
+          <option value="read">Zuletzt gelesen</option>
+          <option value="title">Titel A–Z</option>
+          <option value="author">Autor A–Z</option>
+          <option value="words">Wörter</option>
+          <option value="kudos">Kudos</option>
+          <option value="stars">Meine Bewertung</option>
+        </select>
+        <button id="btnCompact" title="Kompakte Ansicht">☰</button>
+      </div>
+      <div id="list"></div>
+      <div id="sentinel" style="height:40px"></div>
+    </div>
+    <div id="tagsView" class="hidden">
+      <div class="toolbar">
+        <span class="count" id="tCount"></span>
+        <span class="grow"></span>
+        <select id="tSort"><option value="count">Häufigste zuerst</option><option value="name">Name A–Z</option><option value="type">Typ</option></select>
+      </div>
+      <div class="tgroups" id="tGroupChips"></div>
+      <table class="ttable"><thead><tr><th style="width:28px"><input type="checkbox" id="tAll"></th><th>Tag</th><th class="hide-narrow">Typ</th><th style="text-align:right">Werke</th><th>Gruppen</th><th class="hide-narrow"></th></tr></thead><tbody id="tBody"></tbody></table>
+      <div id="tMore" class="empty hidden" style="padding:16px"><button id="tMoreBtn">Weitere anzeigen</button></div>
+      <div id="bulkbar" class="hidden"></div>
+    </div>
+  </main>
+</div>
+<div id="scrim" class="hidden"></div>
+<datalist id="dlTags"></datalist>
+<input type="file" id="fileBackup" accept=".json,application/json" class="hidden">
+
+<div id="reader" class="hidden">
+  <div class="rtop"><button id="rClose" title="Schließen">✕</button><span class="rt" id="rTitle"></span><select id="rChap"></select><button id="rSetBtn" title="Darstellung">Aa</button></div>
+  <div class="rset hidden" id="rSet">
+    <label>Schriftgröße</label><input type="range" id="rFs" min="13" max="28" step="1" style="width:100%">
+    <label>Zeilenbreite</label><input type="range" id="rW" min="480" max="1100" step="20" style="width:100%">
+    <label>Schrift</label><select id="rFf" style="width:100%"><option value="Georgia,serif">Serif</option><option value="system-ui,-apple-system,sans-serif">Sans</option><option value="ui-monospace,Menlo,monospace">Mono</option></select>
+    <label>Hintergrund</label><div class="seg" id="rTheme"><button data-t="">Dunkel</button><button data-t="sepia">Sepia</button><button data-t="light">Hell</button></div>
+  </div>
+  <div id="rbody"><div class="rcontent" id="rContent"></div></div>
+  <div class="rbot"><button id="rPrev">‹ Vorheriges</button><span class="muted small" id="rPos" style="align-self:center"></span><button id="rNext">Nächstes ›</button></div>
+</div>
+<div id="toasts"></div>
+
+<script src="/startseite/sync-v1.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   AO3-Archiv – Werke von archiveofourown.org speichern und Tags organisieren
+   Speicher: IndexedDB "ao3-archiv" (works, texts, meta), localStorage-Präfix "ao3archiv."
+   Sync: ToolSync (Ordner ao3-archiv/ im Daten-Repo) – Texte bleiben lokal.
+   ===================================================================== */
+const AO3 = 'https://archiveofourown.org';
+const AO3_ORIGIN = 'https://archiveofourown.org';
+const DB_NAME = 'ao3-archiv';
+const LS = 'ao3archiv.';
+const REQ_DELAY = 4500;           // Pause zwischen AO3-Anfragen (höflich bleiben)
+const BOOKMARKLET = "(async()=>{const e=\"https://thevizce.github.io\";if(!/(^|\\.)archiveofourown\\.org$/.test(location.hostname))return void alert(\"Bitte auf archiveofourown.org benutzen.\");const t=open(\"https://thevizce.github.io/ao3-archiv/\",\"ao3archiv\");if(!t)return void alert(\"Pop-up wurde blockiert. Bitte Pop-ups für AO3 erlauben.\");const a=e=>new Promise(t=>setTimeout(t,e)),i=document.createElement(\"div\");i.style.cssText=\"position:fixed;z-index:2147483647;left:0;right:0;margin:0 auto;width:fit-content;top:12px;background:rgb(29,29,34);color:white;padding:10px 16px;border-radius:10px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);max-width:90vw\";const r=e=>{i.textContent=\"AO3-Archiv: \"+e};document.body.appendChild(i);let n=!1;const o=new Set;addEventListener(\"message\",t=>{t.origin===e&&t.data&&(\"ready\"===t.data.ao3a&&(n=!0),\"ack\"===t.data.ao3a&&o.add(t.data.id))}),r(\"Verbinde …\");for(let i=0;i<100&&!n;i++){try{t.postMessage({ao3a:\"hello\"},e)}catch(e){}await a(300)}if(!n)return void r(\"Archiv antwortet nicht. Tab des Archivs geöffnet?\");let s=0;const c=async i=>{const r=Date.now()+\"-\"+ ++s;for(let n=0;n<12&&!o.has(r);n++){t.postMessage(Object.assign({ao3a:\"data\",id:r},i),e);for(let e=0;e<5&&!o.has(r);e++)await a(300)}if(!o.has(r))throw new Error(\"Archiv hat nicht bestätigt\")},h=async e=>{const t=await fetch(e,{credentials:\"include\"});if(!t.ok)throw new Error(\"HTTP \"+t.status);return{url:t.url,html:await t.text()}},l=location.pathname.match(/\\/works\\/(\\d+)/);if(l)r(\"Lade ganzes Werk …\"),await c(Object.assign({kind:\"work\"},await h(\"/works/\"+l[1]+\"?view_full_work=true&view_adult=true\"))),r(\"✓ Ans Archiv geschickt\");else{const e=[...new Set([...document.querySelectorAll('li.blurb .header h4.heading a[href*=\"/works/\"]')].map(e=>(e.getAttribute(\"href\").match(/\\/works\\/(\\d+)/)||[])[1]).filter(Boolean))];if(!e.length)return void r(\"Keine Werke auf dieser Seite gefunden.\");if(confirm(e.length+\" Werke gefunden.\\n\\nOK = alle mit vollständigem Text laden (ca. \"+Math.max(1,Math.ceil(4*e.length/60))+\" min, Seite offen lassen)\\nAbbrechen = nur die Liste (Metadaten) schicken\")){let t=0;for(let i=0;i<e.length;i++){r(\"Lade Werk \"+(i+1)+\"/\"+e.length+\" …\");try{await c(Object.assign({kind:\"work\",quiet:!0},await h(\"/works/\"+e[i]+\"?view_full_work=true&view_adult=true\")))}catch(e){t++}i<e.length-1&&await a(4e3)}r(\"✓ Fertig\"+(t?\" (\"+t+\" Fehler)\":\"\"))}else await c({kind:\"list\",url:location.href,html:document.documentElement.outerHTML}),r(\"✓ Liste ans Archiv geschickt\")}setTimeout(()=>i.remove(),5e3)})().catch(e=>alert(\"AO3-Archiv: \"+e.message));";
+
+const STATUSES = [['unread', 'Ungelesen'], ['reading', 'Am Lesen'], ['read', 'Gelesen'], ['paused', 'Pausiert'], ['dropped', 'Abgebrochen']];
+const STATUS_LABEL = Object.fromEntries(STATUSES);
+const TYPES = [['fandom', 'Fandom'], ['relationship', 'Beziehung'], ['character', 'Charakter'], ['freeform', 'Zusätzlich'], ['warning', 'Warnung'], ['rating', 'Rating'], ['category', 'Kategorie'], ['own', 'Eigener Tag']];
+const TYPE_LABEL = Object.fromEntries(TYPES);
+const TYPE_FIELD = { rating: 'rating', warning: 'warnings', category: 'categories', fandom: 'fandoms', relationship: 'relationships', character: 'characters', freeform: 'freeforms', own: 'own' };
+const TAG_ORDER = ['warning', 'relationship', 'character', 'freeform', 'own'];
+const RATINGS = [['General Audiences', 'G'], ['Teen And Up Audiences', 'T'], ['Mature', 'M'], ['Explicit', 'E'], ['Not Rated', 'N']];
+const RATING_SHORT = Object.fromEntries(RATINGS);
+const GROUP_COLORS = ['#e5484d', '#f76b15', '#f0b429', '#30a46c', '#12a594', '#3e63dd', '#8e4ec6', '#d6409f', '#8d8d98'];
+
+/* ---------- Hilfen ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmtN = n => (n || n === 0) ? Number(n).toLocaleString('de-DE') : '–';
+const fmtD = s => { if (!s) return '–'; const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}` : String(s); };
+const fmtTs = t => t ? new Date(t).toLocaleDateString('de-DE') : '–';
+const today = () => new Date().toISOString().slice(0, 10);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const err = (code, msg) => Object.assign(new Error(msg), { code });
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+function toast(msg, ms = 3200) {
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  $('#toasts').appendChild(el); setTimeout(() => el.remove(), ms);
+}
+function showErr(msg) { $('#errText').textContent = msg; $('#errbar').classList.remove('hidden'); }
+function storageError(e) {
+  const q = e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''));
+  showErr(q ? 'Speicher voll – Änderung NICHT gespeichert. Backup herunterladen und Texte alter Werke löschen (Startseite → Speicher zeigt die Belegung).'
+            : 'Speicherfehler – Änderung NICHT gespeichert: ' + ((e && e.message) || e));
+}
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+const lsGet = (k, d) => { try { const v = localStorage.getItem(LS + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) { /* UI-Einstellungen: nicht kritisch */ } };
+
+/* ---------- HTML säubern (Inhalte von AO3 / Dateien laufen sonst mit Zugriff auf alle Tools) ---------- */
+const SAFE_TAGS = new Set('a abbr acronym address b big blockquote br caption center cite code col colgroup dd del details dfn div dl dt em figcaption figure font h1 h2 h3 h4 h5 h6 hr i img ins kbd li ol p pre q rp rt ruby s samp small span strike strong sub summary sup table tbody td tfoot th thead tr tt u ul var'.split(' '));
+const DROP_TAGS = new Set('script style iframe object embed noscript template form input button select textarea link meta base svg math video audio canvas frame frameset applet title head option'.split(' '));
+const SAFE_ATTR = new Set(['class', 'title', 'dir', 'lang', 'align', 'alt', 'width', 'height', 'colspan', 'rowspan', 'start', 'type', 'reversed', 'open']);
+function safeUrl(v, img) {
+  v = String(v || '').trim();
+  if (v.startsWith('#')) return img ? null : v;
+  try { const u = new URL(v, AO3 + '/'); if (u.protocol === 'https:' || u.protocol === 'http:') return u.href; } catch {}
+  return null;
+}
+function cleanNode(node) {
+  for (const c of [...node.childNodes]) {
+    if (c.nodeType === 8) { c.remove(); continue; }
+    if (c.nodeType !== 1) continue;
+    const tag = c.tagName.toLowerCase();
+    if (DROP_TAGS.has(tag)) { c.remove(); continue; }
+    cleanNode(c);
+    if (!SAFE_TAGS.has(tag)) { c.replaceWith(...c.childNodes); continue; }
+    for (const a of [...c.attributes]) {
+      const n = a.name.toLowerCase();
+      if (n === 'href' && tag === 'a') { const u = safeUrl(a.value); u ? c.setAttribute('href', u) : c.removeAttribute('href'); }
+      else if (n === 'src' && tag === 'img') { const u = safeUrl(a.value, true); u ? c.setAttribute('src', u) : c.removeAttribute('src'); }
+      else if (!SAFE_ATTR.has(n)) c.removeAttribute(a.name);
+    }
+    if (tag === 'a' && c.hasAttribute('href') && !c.getAttribute('href').startsWith('#')) { c.setAttribute('target', '_blank'); c.setAttribute('rel', 'noopener noreferrer'); }
+    if (tag === 'img') { c.setAttribute('loading', 'lazy'); c.setAttribute('referrerpolicy', 'no-referrer'); }
+  }
+}
+function sanitize(html) {
+  if (!html) return '';
+  const d = new DOMParser().parseFromString('<!doctype html><body>' + html, 'text/html');
+  cleanNode(d.body);
+  return d.body.innerHTML.trim();
+}
+const htmlToText = html => { if (!html) return ''; const d = new DOMParser().parseFromString(html, 'text/html'); return (d.body.textContent || '').replace(/\s+/g, ' ').trim(); };
+
+/* =====================================================================
+   AO3-Seiten auslesen
+   ===================================================================== */
+const txt = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+const num = s => { const n = parseInt(String(s ?? '').replace(/[^\d]/g, ''), 10); return isNaN(n) ? 0 : n; };
+const abs = h => { try { return new URL(h, AO3 + '/').href; } catch { return ''; } };
+function chapInfo(s) {
+  const m = String(s || '').replace(/[\s,.]/g, '').match(/(\d+)\/(\d+|\?)/);
+  return m ? { chapters: +m[1], chaptersTotal: m[2] === '?' ? null : +m[2] } : { chapters: 1, chaptersTotal: 1 };
+}
+function isoDate(s) {
+  s = String(s || '').trim();
+  let m = s.match(/(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0];
+  m = s.match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/);
+  if (m) { const mo = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase()) / 3; if (mo >= 0) return `${m[3]}-${String(mo + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+  return '';
+}
+function workIdFrom(s) {
+  s = String(s || '').trim();
+  const m = s.match(/\/works\/(\d+)/) || s.match(/^(\d{2,})$/);
+  return m ? m[1] : null;
+}
+const uniq = a => [...new Set(a.filter(Boolean))];
+function seriesFrom(container) {
+  // "Part 2 of <a href=/series/123>Name</a>" – auch mehrere hintereinander
+  if (!container) return [];
+  const out = [];
+  for (const a of container.querySelectorAll('a[href*="/series/"]')) {
+    const id = (a.getAttribute('href').match(/\/series\/(\d+)/) || [])[1]; if (!id) continue;
+    let prev = '', n = a.previousSibling, steps = 0;
+    while (n && steps++ < 4) { prev = (n.textContent || '') + prev; if (/Part\s*\d+/i.test(prev)) break; n = n.previousSibling; }
+    const pm = prev.match(/Part\s*(\d+)\s*of\s*$/i) || prev.match(/Part\s*(\d+)/i);
+    if (!out.some(s => s.id === id)) out.push({ id, name: txt(a), part: pm ? +pm[1] : null });
+  }
+  return out;
+}
+function pageProblem(d, status) {
+  const body = txt(d.body).slice(0, 4000);
+  if (status === 429 || /retry later/i.test(body) && body.length < 400) return err('rate', 'AO3 bremst gerade (zu viele Anfragen) – später erneut versuchen');
+  if (status === 404 || d.querySelector('#error, .error-404') || /error 404|couldn't find the work|doesn't exist/i.test(body)) return err('gone', 'Werk nicht gefunden – auf AO3 gelöscht oder verborgen');
+  if (d.querySelector('form#new_user, #loginform, form[action*="/users/login"]') && !d.querySelector('#workskin')) return err('login', 'Nur für angemeldete Nutzer – auf AO3 anmelden und erneut versuchen');
+  if (/adult content/i.test(body)) return err('adult', 'AO3 zeigt die Altersabfrage – bitte erneut versuchen');
+  if (/unrevealed/i.test(body)) return err('hidden', 'Werk ist in einer noch nicht enthüllten Sammlung');
+  return err('parse', 'Keine AO3-Werkseite erkannt');
+}
+
+// Werkseite (am besten ?view_full_work=true) → { work, text }
+function parseWorkPage(html, url, status) {
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  const meta = d.querySelector('dl.work.meta');
+  const ws = d.querySelector('#workskin');
+  if (!meta || !ws) throw pageProblem(d, status);
+  const tags = cls => uniq([...meta.querySelectorAll(`dd.${cls} a.tag`)].map(txt));
+  const st = cls => meta.querySelector(`dl.stats dd.${cls}`);
+  const id = workIdFrom(url) || (d.querySelector('#kudo_commentable_id') || {}).value
+    || workIdFrom((d.querySelector('ul.work.navigation a[href*="/works/"]') || d.querySelector('a[href*="/works/"][href*="/bookmarks"]') || {}).getAttribute?.('href'));
+  if (!id) throw err('parse', 'Werk-ID nicht gefunden');
+  const pre = ws.querySelector('.preface');
+  const byl = pre && pre.querySelector('h3.byline');
+  let authors = [...(byl ? byl.querySelectorAll('a[rel=author]') : [])].map(a => ({ name: txt(a), url: abs(a.getAttribute('href')) }));
+  if (!authors.length) authors = [{ name: txt(byl) || 'Anonymous' }];
+  const ci = chapInfo(txt(st('chapters')));
+  const work = {
+    id: String(id),
+    title: txt(pre && pre.querySelector('h2.title')) || 'Ohne Titel',
+    authors,
+    summary: sanitize((pre && pre.querySelector('.summary blockquote.userstuff') || {}).innerHTML || ''),
+    rating: tags('rating')[0] || '',
+    warnings: tags('warning'), categories: tags('category'), fandoms: tags('fandom'),
+    relationships: tags('relationship'), characters: tags('character'), freeforms: tags('freeform'),
+    language: txt(meta.querySelector('dd.language')),
+    series: seriesFrom(meta.querySelector('dd.series')),
+    words: num(txt(st('words'))), ...ci,
+    complete: ci.chaptersTotal != null && ci.chapters >= ci.chaptersTotal,
+    published: isoDate(txt(st('published'))),
+    updated: isoDate(txt(st('status'))) || isoDate(txt(st('published'))),
+    kudos: num(txt(st('kudos'))), hits: num(txt(st('hits'))), bookmarks: num(txt(st('bookmarks'))), comments: num(txt(st('comments'))),
+    restricted: !!(pre && pre.querySelector('h2.title img[title="Restricted"]')),
+  };
+  // Kapitel
+  const chBox = ws.querySelector('#chapters');
+  const chapters = [];
+  if (chBox) {
+    const divs = chBox.querySelectorAll(':scope > div.chapter');
+    if (divs.length) {
+      divs.forEach((div, i) => {
+        const pf = div.querySelector('.chapter.preface h3.title');
+        const content = div.querySelector('div.userstuff.module') || div.querySelector('div.userstuff');
+        if (content) { const lm = content.querySelector('h3.landmark'); if (lm) lm.remove(); }
+        const pos = +((div.id || '').match(/chapter-(\d+)/) || [])[1] || i + 1;
+        chapters.push({
+          n: pos,
+          title: txt(pf) || `Chapter ${pos}`,
+          notes: sanitize((div.querySelector('.chapter.preface .notes blockquote.userstuff') || {}).innerHTML || ''),
+          html: sanitize(content ? content.innerHTML : ''),
+          end: sanitize((div.querySelector('.end.notes blockquote.userstuff') || {}).innerHTML || ''),
+        });
+      });
+    } else {
+      const content = chBox.querySelector(':scope > div.userstuff') || chBox;
+      chapters.push({ n: 1, title: work.title, notes: '', html: sanitize(content.innerHTML), end: '' });
+    }
+  }
+  const text = {
+    id: work.id, chapters,
+    notes: sanitize((pre && pre.querySelector('.notes blockquote.userstuff') || {}).innerHTML || ''),
+    end: sanitize((ws.querySelector('#work_endnotes blockquote.userstuff') || {}).innerHTML || ''),
+    savedAt: Date.now(), source: 'ao3',
+  };
+  return { work, text: chapters.length ? text : null };
+}
+
+// Von AO3 heruntergeladene HTML-Datei (Download → HTML) → { work, text }
+function parseDownload(html) {
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  const pre = d.querySelector('#preface');
+  if (!pre) throw err('parse', 'Keine AO3-Download-Datei');
+  const link = [...pre.querySelectorAll('.message a')].map(a => a.getAttribute('href')).find(h => /\/works\/\d+/.test(h || ''));
+  const id = workIdFrom(link);
+  if (!id) throw err('parse', 'Werk-ID nicht gefunden');
+  const w = { id, rating: '', warnings: [], categories: [], fandoms: [], relationships: [], characters: [], freeforms: [], series: [], language: '' };
+  for (const dt of pre.querySelectorAll('dl.tags > dt')) {
+    const dd = dt.nextElementSibling; if (!dd || dd.tagName !== 'DD') continue;
+    const k = txt(dt).toLowerCase(), names = uniq([...dd.querySelectorAll('a')].map(txt));
+    if (/^rating/.test(k)) w.rating = names[0] || txt(dd);
+    else if (/warning/.test(k)) w.warnings = names;
+    else if (/categor/.test(k)) w.categories = names;
+    else if (/fandom/.test(k)) w.fandoms = names;
+    else if (/relationship/.test(k)) w.relationships = names;
+    else if (/character/.test(k)) w.characters = names;
+    else if (/additional|freeform/.test(k)) w.freeforms = names;
+    else if (/language/.test(k)) w.language = txt(dd);
+    else if (/series/.test(k)) w.series = seriesFrom(dd);
+    else if (/stats/.test(k)) {
+      const s = txt(dd);
+      const g = re => (s.match(re) || [])[1] || '';
+      w.published = isoDate(g(/Published:\s*(\S+)/i));
+      w.updated = isoDate(g(/(?:Updated|Completed):\s*(\S+)/i)) || w.published;
+      w.words = num(g(/Words:\s*([\d,.]+)/i));
+      Object.assign(w, chapInfo(g(/Chapters:\s*(\S+)/i)));
+      w.complete = w.chaptersTotal != null && w.chapters >= w.chaptersTotal;
+    }
+  }
+  const metaBox = pre.querySelector('.meta') || pre;
+  w.title = txt(metaBox.querySelector('h1')) || txt(pre.querySelector('.message b')) || 'Ohne Titel';
+  const byl = metaBox.querySelector('.byline');
+  w.authors = [...(byl ? byl.querySelectorAll('a') : [])].map(a => ({ name: txt(a), url: abs(a.getAttribute('href')) }));
+  if (!w.authors.length) w.authors = [{ name: (txt(byl).replace(/^by\s+/i, '')) || 'Anonymous' }];
+  const after = label => { const p = [...metaBox.querySelectorAll(':scope > p')].find(p => txt(p).toLowerCase() === label); const n = p && p.nextElementSibling; return n && n.tagName === 'BLOCKQUOTE' ? n.innerHTML : ''; };
+  w.summary = sanitize(after('summary'));
+  const chBox = d.querySelector('#chapters');
+  const chapters = [];
+  if (chBox) {
+    const heads = chBox.querySelectorAll(':scope > div.meta.group');
+    if (heads.length) {
+      heads.forEach((mg, i) => {
+        let n = mg.nextElementSibling, content = null, end = '';
+        while (n && !n.matches('div.meta.group')) {
+          if (!content && n.matches('div.userstuff')) content = n;
+          else if (n.matches('div.meta[id^="endnotes"]')) end = (n.querySelector('blockquote') || {}).innerHTML || '';
+          n = n.nextElementSibling;
+        }
+        const notesP = [...mg.querySelectorAll('p')].find(p => /notes/i.test(txt(p)));
+        const notes = notesP && notesP.nextElementSibling && notesP.nextElementSibling.tagName === 'BLOCKQUOTE' ? notesP.nextElementSibling.innerHTML : '';
+        chapters.push({ n: i + 1, title: txt(mg.querySelector('h2.heading')) || `Chapter ${i + 1}`, notes: sanitize(notes), html: sanitize(content ? content.innerHTML : ''), end: sanitize(end) });
+      });
+    } else {
+      const content = chBox.querySelector(':scope > div.userstuff') || chBox;
+      const c = content.cloneNode(true); const h = c.querySelector(':scope > h2.toc-heading'); if (h) h.remove();
+      chapters.push({ n: 1, title: w.title, notes: '', html: sanitize(c.innerHTML), end: '' });
+    }
+  }
+  return { work: w, text: chapters.length ? { id, chapters, notes: sanitize(after('notes')), end: '', savedAt: Date.now(), source: 'download' } : null };
+}
+
+// Listenseite (Lesezeichen, Für später, Serie, Suche, Tag …) → { items:[work], next, title }
+function parseListing(html, baseUrl) {
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  const items = [];
+  for (const li of d.querySelectorAll('li.blurb')) {
+    const a = li.querySelector('.header h4.heading a[href*="/works/"]'); if (!a) continue;
+    const id = workIdFrom(a.getAttribute('href')); if (!id || items.some(x => x.id === id)) continue;
+    const req = cls => (li.querySelector(`ul.required-tags span.${cls}`) || { getAttribute: () => '' }).getAttribute('title') || '';
+    const lt = cls => uniq([...li.querySelectorAll(`ul.tags li.${cls} a.tag`)].map(txt));
+    const st = cls => li.querySelector(`dl.stats dd.${cls}`);
+    const ci = chapInfo(txt(st('chapters')));
+    let authors = [...li.querySelectorAll('.header h4.heading a[rel=author]')].map(x => ({ name: txt(x), url: abs(x.getAttribute('href')) }));
+    if (!authors.length) authors = [{ name: 'Anonymous' }];
+    const cats = req('category').split(/,\s*/).filter(c => c && !/^no category/i.test(c));
+    items.push({
+      id, title: txt(a), authors,
+      summary: sanitize((li.querySelector('blockquote.userstuff.summary') || {}).innerHTML || ''),
+      rating: req('rating'), warnings: lt('warnings'), categories: cats,
+      fandoms: uniq([...li.querySelectorAll('.header h5.fandoms a.tag')].map(txt)),
+      relationships: lt('relationships'), characters: lt('characters'), freeforms: lt('freeforms'),
+      language: txt(st('language')), series: seriesFrom(li.querySelector('ul.series')),
+      words: num(txt(st('words'))), ...ci,
+      complete: !!li.querySelector('span.complete-yes') || (ci.chaptersTotal != null && ci.chapters >= ci.chaptersTotal),
+      updated: isoDate(txt(li.querySelector('.header p.datetime'))),
+      kudos: num(txt(st('kudos'))), hits: num(txt(st('hits'))), bookmarks: num(txt(st('bookmarks'))), comments: num(txt(st('comments'))),
+      restricted: !!li.querySelector('.header h4.heading img[title="Restricted"]'),
+    });
+  }
+  const nx = d.querySelector('ol.pagination li.next a');
+  return { items, next: nx ? new URL(nx.getAttribute('href'), baseUrl || AO3).href : null, title: txt(d.querySelector('#main h2.heading')) };
+}
+
+// Beliebige HTML-Datei/Seite: Werkseite, Download oder Liste
+function parseAny(html, url) {
+  if (/id="preface"/.test(html) && /class="message"/.test(html) && !/id="workskin"/.test(html)) return { kind: 'work', ...parseDownload(html) };
+  if (/id="workskin"/.test(html)) return { kind: 'work', ...parseWorkPage(html, url) };
+  const l = parseListing(html, url);
+  if (l.items.length) return { kind: 'list', ...l };
+  throw err('parse', 'Weder Werk noch Werkliste von AO3 erkannt');
+}
+
+/* =====================================================================
+   Datenbank
+   ===================================================================== */
+let SYNC = null;
+const DB = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      if (!window.indexedDB) return rej(new Error('IndexedDB nicht verfügbar (privates Fenster?)'));
+      const r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains('works')) d.createObjectStore('works', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('texts')) d.createObjectStore('texts', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta');
+      };
+      r.onsuccess = () => { this.db = r.result; this.db.onversionchange = () => { this.db.close(); showErr('Die Datenbank wurde in einem anderen Tab aktualisiert – bitte diese Seite neu laden.'); }; res(); };
+      r.onerror = () => rej(r.error || new Error('Datenbank nicht verfügbar'));
+      r.onblocked = () => rej(new Error('Datenbank blockiert – bitte andere Tabs des Archivs schließen'));
+    });
+  },
+  run(stores, mode, fn) {
+    return new Promise((res, rej) => {
+      let t, out;
+      try { t = this.db.transaction(stores, mode); out = fn(t); } catch (e) { try { t && t.abort(); } catch {} return rej(e); }
+      t.oncomplete = () => {
+        if (mode === 'readwrite' && [].concat(stores).some(s => s !== 'texts') && SYNC) SYNC.changed();
+        res(out instanceof IDBRequest ? out.result : out);
+      };
+      t.onerror = t.onabort = () => rej(t.error || new Error('Speicherfehler'));
+    });
+  },
+  all: s => DB.run(s, 'readonly', t => t.objectStore(s).getAll()),
+  keys: s => DB.run(s, 'readonly', t => t.objectStore(s).getAllKeys()),
+  get: (s, k) => DB.run(s, 'readonly', t => t.objectStore(s).get(k)),
+  putWorks: list => DB.run('works', 'readwrite', t => { const o = t.objectStore('works'); list.forEach(w => o.put(w)); }),
+  putText: x => DB.run('texts', 'readwrite', t => t.objectStore('texts').put(x)),
+  delText: id => DB.run('texts', 'readwrite', t => t.objectStore('texts').delete(id)),
+  delWorks: ids => DB.run(['works', 'texts'], 'readwrite', t => { ids.forEach(id => { t.objectStore('works').delete(id); t.objectStore('texts').delete(id); }); }),
+  putMeta: (tagInfo, groups) => DB.run('meta', 'readwrite', t => { const o = t.objectStore('meta'); o.put(tagInfo, 'tagInfo'); o.put(groups, 'groups'); }),
+  replaceAll: (works, tagInfo, groups) => DB.run(['works', 'meta'], 'readwrite', t => {
+    const o = t.objectStore('works'); o.clear(); works.forEach(w => o.put(w));
+    const m = t.objectStore('meta'); m.put(tagInfo, 'tagInfo'); m.put(groups, 'groups');
+  }),
+};
+let persistAsked = false;
+function askPersist() { if (persistAsked) return; persistAsked = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {} }
+async function saveWorks(list) { try { await DB.putWorks(list); askPersist(); } catch (e) { storageError(e); throw e; } }
+async function saveMeta() { try { await DB.putMeta(S.tagInfo, S.groups); } catch (e) { storageError(e); throw e; } }
+async function saveText(t) { try { await DB.putText(t); S.textIds.add(t.id); askPersist(); } catch (e) { storageError(e); throw e; } }
+
+/* =====================================================================
+   Zustand
+   ===================================================================== */
+const S = {
+  works: new Map(), tagInfo: {}, groups: [], textIds: new Set(),
+  view: 'works', shown: 0, filtered: [],
+  F: Object.assign({ q: '', status: '', fav: false, newc: false, text: false, gone: false, showBlocked: false, complete: '', ratings: [], words: '', inc: [], exc: [], group: '', sort: 'added' }, lsGet('filters', {})),
+  T: Object.assign({ type: '', group: '', onlySet: false, noGroup: false, showAlias: false, sort: 'count', q: '' }, lsGet('tagview', {})),
+  tagSel: new Set(), tagShown: 200,
+  bridge: null,
+};
+S.F.q = ''; S.T.q = '';
+const defUser = () => ({ status: 'unread', stars: 0, fav: false, notes: '', own: [], readCh: 0, readPos: 0, readAt: 0 });
+function normWork(w) {
+  const u = defUser();
+  for (const k of Object.keys(u)) if (w[k] === undefined) w[k] = u[k];
+  for (const k of ['warnings', 'categories', 'fandoms', 'relationships', 'characters', 'freeforms', 'own', 'series', 'authors']) if (!Array.isArray(w[k])) w[k] = [];
+  w.id = String(w.id);
+  return w;
+}
+
+/* ---------- Tags auflösen ---------- */
+let tagVer = 0;
+const wtCache = new Map();
+function canon(name) {
+  let n = name;
+  for (let i = 0; i < 12; i++) { const inf = S.tagInfo[n]; if (!inf || !inf.alias || inf.alias === n) return n; n = inf.alias; }
+  return n;
+}
+const label = c => (S.tagInfo[c] && S.tagInfo[c].label) || c;
+const tinfo = c => S.tagInfo[c] || {};
+function invalidateTags() { tagVer++; wtCache.clear(); statsCache = null; }
+// Tags eines Werks nach Zusammenfassen: [{c, t}] (ohne Doppelte)
+function workTags(w) {
+  const hit = wtCache.get(w.id);
+  if (hit && hit.w === w) return hit.tags;
+  const seen = new Set(), tags = [];
+  for (const [type, field] of Object.entries(TYPE_FIELD)) {
+    const v = w[field]; const list = Array.isArray(v) ? v : (v ? [v] : []);
+    for (const raw of list) { const c = canon(raw); if (seen.has(c)) continue; seen.add(c); tags.push({ c, t: type, raw }); }
+  }
+  wtCache.set(w.id, { w, tags });
+  return tags;
+}
+let statsCache = null;
+function tagStats() {
+  if (statsCache) return statsCache;
+  const m = new Map();
+  for (const w of S.works.values()) {
+    for (const { c, t, raw } of workTags(w)) {
+      let s = m.get(c); if (!s) { s = { c, n: 0, types: {}, raws: new Set() }; m.set(c, s); }
+      s.n++; s.types[t] = (s.types[t] || 0) + 1; if (raw !== c) s.raws.add(raw);
+    }
+  }
+  // auch Aliase ohne aktuelle Werke anzeigen
+  for (const [name, inf] of Object.entries(S.tagInfo)) if (inf.alias) { const c = canon(name); const s = m.get(c); if (s && name !== c) s.raws.add(name); }
+  for (const s of m.values()) s.type = Object.entries(s.types).sort((a, b) => b[1] - a[1])[0][0];
+  statsCache = m;
+  return m;
+}
+const blockedSet = () => new Set(Object.keys(S.tagInfo).filter(k => S.tagInfo[k].block && !S.tagInfo[k].alias));
+function groupTags(gid) { const s = new Set(); for (const [k, v] of Object.entries(S.tagInfo)) if (!v.alias && (v.groups || []).includes(gid)) s.add(k); return s; }
+function setTag(name, patch) {
+  const cur = Object.assign({}, S.tagInfo[name] || {}, patch);
+  for (const k of Object.keys(cur)) if (cur[k] === undefined || cur[k] === '' || cur[k] === false || cur[k] === null || (Array.isArray(cur[k]) && !cur[k].length)) delete cur[k];
+  if (Object.keys(cur).length) S.tagInfo[name] = cur; else delete S.tagInfo[name];
+}
+async function commitTags() { invalidateTags(); rebuildDatalist(); await saveMeta(); refresh(); }
+
+/* =====================================================================
+   Werke übernehmen
+   ===================================================================== */
+const META_FIELDS = ['title', 'authors', 'summary', 'rating', 'warnings', 'categories', 'fandoms', 'relationships', 'characters', 'freeforms', 'language', 'series', 'words', 'chapters', 'chaptersTotal', 'complete', 'published', 'updated', 'kudos', 'hits', 'bookmarks', 'comments', 'restricted'];
+// inc: geparste Metadaten. Liefert das zusammengeführte Werk (Nutzerfelder bleiben erhalten)
+function mergeWork(old, inc, full) {
+  const w = old ? { ...old } : normWork({ id: inc.id, addedAt: Date.now() });
+  for (const k of META_FIELDS) {
+    const v = inc[k];
+    if (v === undefined || v === null || v === '') continue;
+    if (Array.isArray(v) && !v.length && !full) continue;   // Liste ohne Angabe (z. B. ausgeblendete Tags) nicht leeren
+    w[k] = v;
+  }
+  if (old && inc.chapters > (old.chapters || 0)) w.newFrom = w.newFrom || ((old.chapters || 0) + 1);
+  w.fetchedAt = Date.now();
+  delete w.gone;
+  return normWork(w);
+}
+// Ein vollständiges Werk (mit Text) speichern
+async function storeWork(parsed, opts = {}) {
+  const old = S.works.get(parsed.work.id);
+  const w = mergeWork(old, parsed.work, true);
+  if (parsed.text) {
+    w.textAt = Date.now(); w.textChapters = parsed.text.chapters.length;
+    await saveText(parsed.text);
+  }
+  await saveWorks([w]);
+  S.works.set(w.id, w); invalidateTags();
+  if (!opts.noRender) { rebuildDatalist(); refresh(); }
+  const extra = old ? (w.newFrom && old.chapters < w.chapters ? ` (neu: Kap. ${old.chapters + 1}–${w.chapters})` : ' (aktualisiert)') : '';
+  if (!opts.quiet) toast(`✓ ${w.title}${extra}`);
+  return { w, isNew: !old };
+}
+async function storeMetaList(items) {
+  const list = items.map(inc => mergeWork(S.works.get(inc.id), inc, false));
+  await saveWorks(list);
+  list.forEach(w => S.works.set(w.id, w)); invalidateTags(); rebuildDatalist(); refresh();
+  return list;
+}
+
+/* =====================================================================
+   Tampermonkey-Bridge & Warteschlange
+   ===================================================================== */
+const Bridge = {
+  pend: new Map(), seq: 0,
+  init() {
+    addEventListener('message', e => {
+      const d = e.data;
+      if (e.origin !== location.origin || !d || typeof d !== 'object' || !d.ao3b) return;
+      if (d.ao3b === 'hello') { S.bridge = d.v; updateBridgeUi(); }
+      if (d.ao3b === 'res') { const p = this.pend.get(d.id); if (p) { this.pend.delete(d.id); p(d); } }
+    });
+    postMessage({ ao3b: 'ping' }, location.origin);
+  },
+  get(url) {
+    return new Promise((res, rej) => {
+      if (!S.bridge) return rej(err('nobridge', 'Tampermonkey-Skript „AO3-Archiv Bridge“ nicht aktiv'));
+      const id = ++this.seq;
+      const to = setTimeout(() => { this.pend.delete(id); rej(err('timeout', 'Zeitüberschreitung')); }, 75000);
+      this.pend.set(id, r => { clearTimeout(to); res(r); });
+      postMessage({ ao3b: 'req', id, url }, location.origin);
+    });
+  }
+};
+async function fetchAO3(url) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const r = await Bridge.get(url);
+    if (r.status === 429 || (r.status === 0 && r.body === 'timeout')) {
+      const wait = Math.min(300, parseInt(r.retryAfter, 10) || 60);
+      Jobs.note(`AO3 bremst – warte ${wait} s …`);
+      await sleep(wait * 1000); if (Jobs.cancelled) throw err('cancel', 'abgebrochen');
+      continue;
+    }
+    if (r.status === 0) throw err('net', r.body === 'blocked' ? 'Adresse nicht erlaubt' : 'Netzwerkfehler');
+    if (/\/users\/login/.test(r.finalUrl || '') ) throw err('login', 'Nur für angemeldete Nutzer – auf AO3 anmelden und erneut versuchen');
+    return r;
+  }
+  throw err('rate', 'AO3 bremst weiterhin – später erneut versuchen');
+}
+const workUrl = id => `${AO3}/works/${id}?view_full_work=true&view_adult=true`;
+async function fetchWork(id, opts = {}) {
+  const r = await fetchAO3(workUrl(id));
+  if (r.status === 404) throw err('gone', 'Werk nicht gefunden – auf AO3 gelöscht oder verborgen');
+  return parseWorkPage(r.body, `${AO3}/works/${id}`, r.status);
+}
+async function markGone(id) {
+  const w = S.works.get(id); if (!w || w.gone) return;
+  const n = { ...w, gone: Date.now() }; await saveWorks([n]); S.works.set(id, n); invalidateTags();
+}
+
+const Jobs = {
+  q: [], running: false, done: 0, total: 0, cancelled: false, errors: [], added: 0,
+  add(label, fn) { this.q.push({ label, fn }); this.total++; this.show(); this.run(); },
+  note(t) { $('#jobText').textContent = t; },
+  show(label) {
+    const on = this.running || this.q.length;
+    $('#jobbar').classList.toggle('hidden', !on);
+    if (label) this.note(`${label} (${this.done + 1}/${this.total})`);
+    $('#jobFill').style.width = this.total ? (100 * this.done / this.total) + '%' : '0';
+  },
+  async run() {
+    if (this.running) return;
+    this.running = true; this.cancelled = false;
+    while (this.q.length && !this.cancelled) {
+      const j = this.q.shift(); this.show(j.label);
+      try { await j.fn(); }
+      catch (e) { if (e.code !== 'cancel') this.errors.push(`${j.label}: ${e.message}`); if (e.code === 'nobridge') this.cancel(); }
+      this.done++; this.show();
+      if (this.q.length && !this.cancelled) await sleep(REQ_DELAY);
+    }
+    const errs = this.errors.slice(), done = this.done;
+    this.running = false; this.q = []; this.done = 0; this.total = 0; this.errors = []; this.show();
+    rebuildDatalist(); refresh();
+    if (errs.length) showErr(`${errs.length} von ${done} Aufgaben fehlgeschlagen: ` + errs.slice(0, 4).join(' · ') + (errs.length > 4 ? ' …' : ''));
+    else if (done > 1) toast(`✓ ${done} Aufgaben erledigt`);
+  },
+  cancel() { this.cancelled = true; this.q = []; this.note('Wird abgebrochen …'); }
+};
+function queueWork(id, label) {
+  Jobs.add(label || `Lade Werk ${id}`, async () => {
+    try { await storeWork(await fetchWork(id), { noRender: true, quiet: true }); }
+    catch (e) { if (e.code === 'gone') await markGone(id); throw e; }
+  });
+}
+function queueList(url, maxPages, withText) {
+  const found = [];
+  let page = 0;
+  const step = async u => {
+    const r = await fetchAO3(u);
+    if (r.status !== 200) throw err('http', `HTTP ${r.status}`);
+    const l = parseListing(r.body, u);
+    found.push(...l.items.filter(x => !found.some(y => y.id === x.id)));
+    page++;
+    if (l.next && page < maxPages && !Jobs.cancelled) Jobs.add(`Liste Seite ${page + 1}`, () => step(l.next));
+    else Jobs.add('Liste fertig', async () => { if (found.length) openReview(found, withText, l.title); else toast('Keine Werke gefunden'); });
+  };
+  Jobs.add('Liste Seite 1', () => step(url));
+}
+
+/* =====================================================================
+   Empfang vom Lesezeichen / AO3-Knopf (postMessage aus archiveofourown.org)
+   ===================================================================== */
+let ready = false; const inbox = [];
+addEventListener('message', e => {
+  if (e.origin !== AO3_ORIGIN || !e.data || typeof e.data !== 'object') return;
+  const d = e.data;
+  if (d.ao3a === 'hello') { try { e.source.postMessage({ ao3a: 'ready' }, AO3_ORIGIN); } catch {} return; }
+  if (d.ao3a !== 'data' || !d.id) return;
+  try { e.source.postMessage({ ao3a: 'ack', id: d.id }, AO3_ORIGIN); } catch {}
+  if (handled.has(d.id)) return; handled.add(d.id);
+  if (ready) handleIncoming(d); else inbox.push(d);
+});
+const handled = new Set();
+async function handleIncoming(d) {
+  try {
+    if (typeof d.html !== 'string') return;
+    if (d.kind === 'work') { await storeWork(parseWorkPage(d.html, d.url || ''), { quiet: d.quiet }); if (d.quiet) toast('✓ Werk empfangen', 1500); }
+    else if (d.kind === 'list') { const l = parseListing(d.html, d.url || AO3); if (l.items.length) openReview(l.items, false, l.title); else toast('Keine Werke in der Liste gefunden'); }
+  } catch (e) { showErr('Empfang von AO3 fehlgeschlagen: ' + e.message); }
+}
+
+/* =====================================================================
+   Filter & Werkliste
+   ===================================================================== */
+const hayCache = new Map();
+function hay(w) {
+  const h = hayCache.get(w.id);
+  if (h && h.w === w && h.v === tagVer) return h.s;
+  const s = [w.title, w.authors.map(a => a.name).join(' '), workTags(w).map(t => label(t.c) + ' ' + t.raw).join(' '), htmlToText(w.summary), w.notes, w.series.map(x => x.name).join(' '), w.id].join(' \n ').toLowerCase();
+  hayCache.set(w.id, { w, v: tagVer, s });
+  return s;
+}
+function passes(w, F, blocked, grp) {
+  let isBlocked = false;
+  if (F.status && w.status !== F.status) return false;
+  if (F.fav && !w.fav) return false;
+  if (F.newc && !w.newFrom) return false;
+  if (F.text && !S.textIds.has(w.id)) return false;
+  if (F.gone && !w.gone) return false;
+  if (F.complete === '1' && !w.complete) return false;
+  if (F.complete === '0' && w.complete) return false;
+  if (F.ratings.length && !F.ratings.includes(RATING_SHORT[w.rating] || 'N')) return false;
+  if (F.words) { const [a, b] = F.words.split('-'); if (w.words < +a || (b && w.words >= +b)) return false; }
+  if (F.inc.length || F.exc.length || blocked.size || grp) {
+    const cs = new Set(workTags(w).map(t => t.c));
+    if (F.inc.some(c => !cs.has(c))) return false;
+    if (F.exc.some(c => cs.has(c))) return false;
+    if (grp && ![...grp].some(c => cs.has(c))) return false;
+    if (!F.showBlocked && blocked.size && [...cs].some(c => blocked.has(c))) isBlocked = true;
+  }
+  if (F.q) {
+    const h = hay(w);
+    for (const term of F.q.toLowerCase().split(/\s+/).filter(Boolean)) {
+      if (term.startsWith('-') && term.length > 1) { if (h.includes(term.slice(1))) return false; }
+      else if (!h.includes(term)) return false;
+    }
+  }
+  return isBlocked ? 'blocked' : true;
+}
+const SORTS = {
+  added: (a, b) => (b.addedAt || 0) - (a.addedAt || 0),
+  updated: (a, b) => String(b.updated || '').localeCompare(String(a.updated || '')),
+  read: (a, b) => (b.readAt || 0) - (a.readAt || 0),
+  title: (a, b) => a.title.localeCompare(b.title, 'de', { sensitivity: 'base' }),
+  author: (a, b) => ((a.authors[0] || {}).name || '').localeCompare((b.authors[0] || {}).name || '', 'de', { sensitivity: 'base' }),
+  words: (a, b) => (b.words || 0) - (a.words || 0),
+  kudos: (a, b) => (b.kudos || 0) - (a.kudos || 0),
+  stars: (a, b) => (b.stars || 0) - (a.stars || 0) || (b.fav - a.fav),
+};
+function computeFiltered() {
+  const F = S.F, blocked = blockedSet(), grp = F.group ? groupTags(F.group) : null;
+  let hidden = 0; const out = [];
+  for (const w of S.works.values()) { const p = passes(w, F, blocked, grp); if (p === 'blocked') hidden++; else if (p) out.push(w); }
+  out.sort(SORTS[F.sort] || SORTS.added);
+  S.filtered = out; S.hiddenBlocked = hidden;
+}
+const groupById = id => S.groups.find(g => g.id === id);
+function tagHtml(c, t, opts = {}) {
+  const inf = tinfo(c);
+  if (inf.hide && !opts.all) return '';
+  const g = (inf.groups || []).map(groupById).filter(Boolean)[0];
+  if (t === 'warning' && /^(No Archive Warnings Apply|Creator Chose Not To Use Archive Warnings)$/.test(c)) t = 'freeform';
+  return `<a class="tg t-${t}${inf.star ? ' star' : ''}" data-tag="${esc(c)}" title="${esc(TYPE_LABEL[t] + (g ? ' · ' + g.name : ''))}">${g ? `<span class="gd" style="background:${esc(g.color)}"></span>` : ''}${esc(label(c))}</a>`;
+}
+function starsTxt(n) { return n ? '★'.repeat(n) + '☆'.repeat(5 - n) : ''; }
+function cardHtml(w) {
+  const tags = workTags(w);
+  const fand = tags.filter(t => t.t === 'fandom').map(t => tagHtml(t.c, 'fandom')).filter(Boolean).join(', ');
+  const rest = tags.filter(t => TAG_ORDER.includes(t.t)).sort((a, b) => TAG_ORDER.indexOf(a.t) - TAG_ORDER.indexOf(b.t)).map(t => tagHtml(t.c, t.t)).filter(Boolean);
+  const LIM = 16;
+  const rs = RATING_SHORT[w.rating] || 'N';
+  const hasText = S.textIds.has(w.id);
+  const partial = hasText && w.textChapters && w.textChapters < w.chapters;
+  return `<article class="card" data-id="${esc(w.id)}">
+    <div class="ch"><div class="rb r-${rs}" title="${esc(w.rating || 'Not Rated')}">${rs}</div>
+      <div class="tt"><a class="title" data-open>${esc(w.title)}</a> <span class="by">von ${esc(w.authors.map(a => a.name).join(', '))}</span>
+        <div class="fand">${fand}</div></div>
+      <div class="cr">${w.fav ? '<span class="heart">♥</span>' : ''}${w.stars ? `<span class="stars">${starsTxt(w.stars)}</span>` : ''}<span class="pill ${esc(w.status)}">${esc(STATUS_LABEL[w.status] || '')}</span></div></div>
+    <div class="tags">${rest.slice(0, LIM).join('')}${rest.length > LIM ? `<span class="more" data-more>+${rest.length - LIM} weitere</span>` : ''}</div>
+    ${w.summary ? `<div class="sum">${sanitize(w.summary)}</div>` : ''}
+    <div class="cf"><span><b>${fmtN(w.words)}</b> Wörter</span><span>Kap. <b>${w.chapters || 1}/${w.chaptersTotal ?? '?'}</b></span>${w.kudos ? `<span>♡ ${fmtN(w.kudos)}</span>` : ''}<span>${w.complete ? 'abgeschlossen' : 'aktualisiert'} ${fmtD(w.updated)}</span>
+      ${w.series.length ? `<span>📚 ${esc(w.series[0].name)}${w.series[0].part ? ' #' + w.series[0].part : ''}</span>` : ''}
+      ${hasText ? `<span class="badge ${partial ? 'part' : 'txt'}">${partial ? `Text ${w.textChapters}/${w.chapters} Kap.` : 'Text gespeichert'}</span>` : (w.textAt ? '<span class="badge part" title="Auf einem anderen Gerät gespeichert">Text fehlt hier</span>' : '')}
+      ${w.newFrom ? `<span class="badge new">Neu ab Kap. ${w.newFrom}</span>` : ''}${w.gone ? '<span class="badge gone">auf AO3 gelöscht</span>' : ''}${w.restricted ? '<span title="Nur für angemeldete Nutzer">🔒</span>' : ''}</div>
+  </article>`;
+}
+const PAGE = 50;
+function renderList() {
+  computeFiltered();
+  const n = S.filtered.length, total = S.works.size;
+  $('#wCount').textContent = total ? `${fmtN(n)} ${n === 1 ? 'Werk' : 'Werke'}${n !== total ? ' von ' + fmtN(total) : ''}` : '';
+  $('#wHidden').textContent = S.hiddenBlocked ? ` · ${S.hiddenBlocked} wegen gemiedener Tags ausgeblendet` : '';
+  S.shown = 0; $('#list').innerHTML = '';
+  if (!total) {
+    $('#list').innerHTML = `<div class="empty"><h2>Noch keine Werke</h2><p>Füge Werke über <b>＋ Hinzufügen</b> hinzu – per AO3-Link (mit Tampermonkey-Skript), per Lesezeichen direkt auf AO3 oder als heruntergeladene HTML-Datei.</p><p><button class="primary" onclick="openAdd()">＋ Werke hinzufügen</button> <button onclick="showHelp()">Anleitung</button></p></div>`;
+    return;
+  }
+  if (!n) { $('#list').innerHTML = '<div class="empty">Keine Werke passen zu den Filtern.</div>'; return; }
+  renderMore();
+}
+function renderMore() {
+  if (S.shown >= S.filtered.length) return;
+  const part = S.filtered.slice(S.shown, S.shown + PAGE);
+  $('#list').insertAdjacentHTML('beforeend', part.map(cardHtml).join(''));
+  S.shown += part.length;
+}
+
+/* ---------- Seitenleiste ---------- */
+function renderSide() {
+  const F = S.F;
+  $('#fStatus').value = F.status; $('#fFav').checked = F.fav; $('#fNew').checked = F.newc; $('#fText').checked = F.text;
+  $('#fGone').checked = F.gone; $('#fBlocked').checked = F.showBlocked; $('#fComplete').value = F.complete; $('#fWords').value = F.words;
+  $('#fRatings').innerHTML = RATINGS.map(([n, s]) => `<span class="chip${F.ratings.includes(s) ? ' on' : ''}" data-r="${s}" title="${esc(n)}">${s === 'N' ? 'Ohne' : n.split(' ')[0]}</span>`).join('');
+  $('#fTagChips').innerHTML = F.inc.map(c => `<span class="chip on" data-inc="${esc(c)}">${esc(label(c))} <span class="x">✕</span></span>`).join('')
+    + F.exc.map(c => `<span class="chip ex" data-exc="${esc(c)}">${esc(label(c))} <span class="x">✕</span></span>`).join('');
+  const st = tagStats();
+  // Gruppen
+  $('#secGroups').classList.toggle('hidden', !S.groups.length);
+  $('#fGroups').innerHTML = S.groups.map(g => {
+    const ts = groupTags(g.id); let n = 0; for (const w of S.works.values()) if (workTags(w).some(t => ts.has(t.c))) n++;
+    return `<button data-group="${esc(g.id)}" class="${F.group === g.id ? 'on' : ''}"><span><span class="chip" style="padding:0;border:none;background:none"><span class="dot" style="background:${esc(g.color)}"></span></span> ${esc(g.name)}</span><span class="n">${n}</span></button>`;
+  }).join('');
+  const fandoms = [...st.values()].filter(s => s.type === 'fandom').sort((a, b) => b.n - a.n).slice(0, 15);
+  $('#fFandoms').innerHTML = fandoms.map(s => `<button data-addtag="${esc(s.c)}" class="${F.inc.includes(s.c) ? 'on' : ''}"><span>${esc(label(s.c))}</span><span class="n">${s.n}</span></button>`).join('') || '<span class="muted small">–</span>';
+}
+function rebuildDatalist() {
+  const st = tagStats();
+  $('#dlTags').innerHTML = [...st.values()].sort((a, b) => b.n - a.n).slice(0, 3000).map(s => `<option value="${esc(label(s.c))}">`).join('');
+}
+function findTagByLabel(v) {
+  v = String(v || '').trim(); if (!v) return null;
+  const st = tagStats(); const low = v.toLowerCase();
+  for (const s of st.values()) if (label(s.c) === v || s.c === v) return s.c;
+  for (const s of st.values()) if (label(s.c).toLowerCase() === low || s.c.toLowerCase() === low) return s.c;
+  return null;
+}
+function saveFilters() { const { q, ...rest } = S.F; lsSet('filters', rest); }
+function refresh() {
+  if (S.view === 'works') { renderSide(); renderList(); } else { renderTagSide(); renderTags(); }
+}
+const refreshSoon = debounce(refresh, 120);
+
+/* =====================================================================
+   Detailansicht
+   ===================================================================== */
+const modals = [];
+function openModal(html, cls = '') {
+  const wrap = document.createElement('div'); wrap.className = 'mwrap';
+  wrap.innerHTML = `<div class="modal ${cls}"><button class="close" data-x>✕</button>${html}</div>`;
+  document.body.appendChild(wrap); modals.push(wrap);
+  wrap.addEventListener('mousedown', e => { if (e.target === wrap) wrap._down = true; });
+  wrap.addEventListener('click', e => { if (e.target === wrap && wrap._down) closeModal(wrap); wrap._down = false; if (e.target.closest('[data-x]')) closeModal(wrap); });
+  document.body.style.overflow = 'hidden';
+  return wrap.firstElementChild;
+}
+function closeModal(wrap) {
+  wrap = wrap || modals[modals.length - 1]; if (!wrap) return;
+  const i = modals.indexOf(wrap); if (i >= 0) modals.splice(i, 1);
+  if (wrap._onclose) wrap._onclose();
+  wrap.remove();
+  if (!modals.length) document.body.style.overflow = '';
+}
+async function updateWork(id, patch, opts = {}) {
+  const w = S.works.get(id); if (!w) return;
+  const n = normWork({ ...w, ...patch });
+  await saveWorks([n]); S.works.set(id, n);
+  if (patch.own) { invalidateTags(); rebuildDatalist(); }
+  if (!opts.silent) refreshSoon();
+  return n;
+}
+function openDetail(id) {
+  const w = S.works.get(id); if (!w) return;
+  const hasText = S.textIds.has(w.id);
+  const tags = workTags(w);
+  const byType = t => tags.filter(x => x.t === t && t !== 'own').map(x => tagHtml(x.c, x.t, { all: true })).join(', ');
+  const m = openModal(`
+    <h2>${esc(w.title)}</h2>
+    <div class="muted">von ${w.authors.map(a => a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.name)}</a>` : esc(a.name)).join(', ')}</div>
+    <div class="row" style="margin-top:12px">
+      ${hasText ? `<button class="primary" data-act="read">📖 ${w.readCh ? `Weiterlesen (Kap. ${w.readCh})` : 'Lesen'}</button>` : ''}
+      <a href="${AO3}/works/${esc(w.id)}" target="_blank" rel="noopener noreferrer"><button>Auf AO3 öffnen ↗</button></a>
+      <button data-act="refetch" title="Metadaten und Text neu von AO3 laden (Tampermonkey-Skript nötig)">🔄 ${hasText ? 'Aktualisieren' : 'Text laden'}</button>
+      ${w.newFrom ? `<button data-act="seen">✓ Neue Kapitel gesehen</button>` : ''}
+    </div>
+    ${w.gone ? `<div class="note warn" style="margin-top:12px">Dieses Werk war beim letzten Abruf auf AO3 nicht mehr erreichbar (${fmtTs(w.gone)}).${hasText ? ' Der Text ist hier gesichert.' : ''}</div>` : ''}
+    ${!hasText && w.textAt ? `<div class="note" style="margin-top:12px">Der Text wurde auf einem anderen Gerät gespeichert (Texte werden nicht synchronisiert). Hier neu laden: 🔄 oder Lesezeichen auf AO3.</div>` : ''}
+
+    <h3>Meine Angaben</h3>
+    <div class="row">
+      <select id="dStatus">${STATUSES.map(([k, l]) => `<option value="${k}"${w.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <span class="starsel" id="dStars">${[1, 2, 3, 4, 5].map(i => `<span data-s="${i}" class="${i <= w.stars ? 'on' : ''}">★</span>`).join('')}</span>
+      <button id="dFav" class="${w.fav ? 'primary' : ''}">${w.fav ? '♥ Favorit' : '♡ Favorit'}</button>
+      ${w.chapters > 1 ? `<span class="muted small">Gelesen bis Kap. <input id="dReadCh" type="number" min="0" max="${w.chapters}" value="${w.readCh || 0}" style="width:64px"> / ${w.chapters}</span>` : ''}
+    </div>
+    <div style="margin-top:10px"><div class="muted small" style="margin-bottom:4px">Eigene Tags</div>
+      <div class="chips" id="dOwn">${w.own.map(t => `<span class="chip" data-own="${esc(t)}">${esc(label(canon(t)))} <span class="x">✕</span></span>`).join('')}
+      <input id="dOwnIn" list="dlTags" placeholder="+ Tag (Enter)" style="padding:3px 9px;border-radius:99px;font-size:12.5px;width:150px"></div></div>
+    <div style="margin-top:10px"><textarea id="dNotes" rows="3" placeholder="Notizen …">${esc(w.notes)}</textarea></div>
+
+    <h3>Tags</h3>
+    <div class="kv">
+      <dt>Rating</dt><dd>${byType('rating') || '–'}</dd>
+      ${w.warnings.length ? `<dt>Warnungen</dt><dd>${byType('warning')}</dd>` : ''}
+      ${w.categories.length ? `<dt>Kategorien</dt><dd>${byType('category')}</dd>` : ''}
+      <dt>Fandoms</dt><dd>${byType('fandom') || '–'}</dd>
+      ${w.relationships.length ? `<dt>Beziehungen</dt><dd>${byType('relationship')}</dd>` : ''}
+      ${w.characters.length ? `<dt>Charaktere</dt><dd>${byType('character')}</dd>` : ''}
+      ${w.freeforms.length ? `<dt>Zusätzlich</dt><dd>${byType('freeform')}</dd>` : ''}
+    </div>
+    <div class="muted small" style="margin-top:6px">Tag antippen = filtern · <a href="#" data-act="tagsettings">Tags dieses Werks organisieren</a></div>
+    ${w.summary ? `<h3>Zusammenfassung</h3><div class="sum" style="-webkit-line-clamp:unset;display:block">${sanitize(w.summary)}</div>` : ''}
+    <h3>Infos</h3>
+    <dl class="kv">
+      <dt>Wörter</dt><dd>${fmtN(w.words)}</dd>
+      <dt>Kapitel</dt><dd>${w.chapters || 1}/${w.chaptersTotal ?? '?'} ${w.complete ? '(abgeschlossen)' : '(in Arbeit)'}</dd>
+      ${w.published ? `<dt>Veröffentlicht</dt><dd>${fmtD(w.published)}</dd>` : ''}
+      <dt>${w.complete ? 'Abgeschlossen' : 'Aktualisiert'}</dt><dd>${fmtD(w.updated)}</dd>
+      ${w.language ? `<dt>Sprache</dt><dd>${esc(w.language)}</dd>` : ''}
+      ${w.series.length ? `<dt>Serie</dt><dd>${w.series.map(s => `<a href="${AO3}/series/${esc(s.id)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>${s.part ? ' (Teil ' + s.part + ')' : ''}`).join(', ')}</dd>` : ''}
+      <dt>Kudos · Hits</dt><dd>${fmtN(w.kudos)} · ${fmtN(w.hits)}${w.bookmarks ? ' · ' + fmtN(w.bookmarks) + ' Lesezeichen' : ''}${w.comments ? ' · ' + fmtN(w.comments) + ' Kommentare' : ''}</dd>
+      <dt>Gespeichert</dt><dd>${fmtTs(w.addedAt)}${w.fetchedAt ? ' · zuletzt abgerufen ' + fmtTs(w.fetchedAt) : ''}</dd>
+      <dt>Text</dt><dd>${hasText ? `${w.textChapters || '?'} Kapitel auf diesem Gerät` : 'nicht auf diesem Gerät'}</dd>
+    </dl>
+    <h3>Mehr</h3>
+    <div class="row">
+      ${hasText ? '<button data-act="dlhtml">⬇ Als HTML-Datei</button><button data-act="deltext">Text löschen (Metadaten behalten)</button>' : ''}
+      <button data-act="delete" class="danger">Werk löschen</button>
+    </div>`, 'wide');
+  const wrap = m.parentElement;
+  const cur = () => S.works.get(id);
+  m.addEventListener('click', async e => {
+    const tg = e.target.closest('[data-tag]');
+    if (tg) { e.preventDefault(); closeAllModals(); addIncTag(tg.dataset.tag); return; }
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    e.preventDefault();
+    const act = a.dataset.act;
+    if (act === 'read') { closeAllModals(); openReader(id); }
+    else if (act === 'refetch') {
+      if (!S.bridge) return openAdd('bm', `Zum Laden von AO3 braucht es das Tampermonkey-Skript – oder öffne das Werk auf AO3 und tippe dort auf das Lesezeichen.`);
+      queueWork(id, `Lade „${cur().title}“`); toast('In die Warteschlange gestellt');
+    }
+    else if (act === 'seen') { await updateWork(id, { newFrom: undefined }); closeModal(wrap); openDetail(id); }
+    else if (act === 'tagsettings') { openWorkTags(id); }
+    else if (act === 'dlhtml') exportHtml(id);
+    else if (act === 'deltext') {
+      if (!confirm('Gespeicherten Text dieses Werks auf diesem Gerät löschen? Metadaten, Tags und Angaben bleiben.')) return;
+      try { await DB.delText(id); S.textIds.delete(id); await updateWork(id, { textAt: undefined, textChapters: undefined }); } catch (e2) { storageError(e2); }
+      closeModal(wrap); openDetail(id);
+    }
+    else if (act === 'delete') {
+      if (!confirm(`„${cur().title}“ mit allen Angaben und dem Text löschen?`)) return;
+      try { await DB.delWorks([id]); } catch (e2) { storageError(e2); return; }
+      S.works.delete(id); S.textIds.delete(id); invalidateTags(); closeModal(wrap); rebuildDatalist(); refresh(); toast('Gelöscht');
+    }
+  });
+  $('#dStatus', m).onchange = e => updateWork(id, { status: e.target.value });
+  $('#dStars', m).onclick = async e => {
+    const s = +((e.target.closest('[data-s]') || {}).dataset?.s || 0); if (!s) return;
+    const n = cur().stars === s ? 0 : s; await updateWork(id, { stars: n });
+    $$('#dStars span', m).forEach(x => x.classList.toggle('on', +x.dataset.s <= n));
+  };
+  $('#dFav', m).onclick = async e => { const n = !cur().fav; await updateWork(id, { fav: n }); e.target.textContent = n ? '♥ Favorit' : '♡ Favorit'; e.target.classList.toggle('primary', n); };
+  const rc = $('#dReadCh', m); if (rc) rc.onchange = () => updateWork(id, { readCh: Math.max(0, Math.min(cur().chapters, +rc.value || 0)), readPos: 0 });
+  $('#dNotes', m).onblur = e => { if (e.target.value !== cur().notes) updateWork(id, { notes: e.target.value }); };
+  const ownIn = $('#dOwnIn', m);
+  const renderOwn = () => { $$('#dOwn [data-own]', m).forEach(x => x.remove()); ownIn.insertAdjacentHTML('beforebegin', cur().own.map(t => `<span class="chip" data-own="${esc(t)}">${esc(label(canon(t)))} <span class="x">✕</span></span>`).join('')); };
+  ownIn.onkeydown = async e => {
+    if (e.key !== 'Enter') return; e.preventDefault();
+    let v = ownIn.value.trim(); if (!v) return;
+    v = findTagByLabel(v) || v;
+    if (!cur().own.includes(v)) await updateWork(id, { own: [...cur().own, v] });
+    ownIn.value = ''; renderOwn();
+  };
+  $('#dOwn', m).onclick = async e => { const c = e.target.closest('[data-own]'); if (!c || !e.target.closest('.x')) return; await updateWork(id, { own: cur().own.filter(t => t !== c.dataset.own) }); renderOwn(); };
+}
+function closeAllModals() { while (modals.length) closeModal(); }
+function addIncTag(c) {
+  if (S.view !== 'works') setView('works');
+  if (!S.F.inc.includes(c)) S.F.inc.push(c);
+  S.F.exc = S.F.exc.filter(x => x !== c);
+  saveFilters(); refresh(); window.scrollTo(0, 0);
+}
+// Alle Tags eines Werks mit Einstellungen-Knopf
+function openWorkTags(id) {
+  const w = S.works.get(id);
+  const rows = workTags(w).map(t => {
+    const inf = tinfo(t.c);
+    return `<div class="row" style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="ttype">${esc(TYPE_LABEL[t.t])}</span><a class="tg t-${t.t}" data-edit="${esc(t.c)}" style="font-weight:600">${esc(label(t.c))}</a>${t.raw !== t.c ? `<span class="muted small">(${esc(t.raw)})</span>` : ''}<span class="grow"></span><span class="flags small">${inf.star ? '★' : ''}${inf.hide ? '🙈' : ''}${inf.block ? '⛔' : ''}</span><button class="small" data-edit="${esc(t.c)}">⚙</button></div>`;
+  }).join('');
+  const m = openModal(`<h2>Tags von „${esc(w.title)}“</h2><div class="muted small">Antippen öffnet die Einstellungen des Tags (gilt für alle Werke).</div><div style="margin-top:10px">${rows}</div>`);
+  m.onclick = e => { const x = e.target.closest('[data-edit]'); if (x) openTagEditor(x.dataset.edit); };
+}
+function exportHtml(id) {
+  const w = S.works.get(id);
+  DB.get('texts', id).then(t => {
+    if (!t) return toast('Kein Text gespeichert');
+    const head = `<h1>${esc(w.title)}</h1><p>von ${esc(w.authors.map(a => a.name).join(', '))} · <a href="${AO3}/works/${esc(id)}">${AO3}/works/${esc(id)}</a></p>`
+      + `<p><b>Fandoms:</b> ${esc(w.fandoms.join(', '))}<br><b>Tags:</b> ${esc([...w.relationships, ...w.characters, ...w.freeforms].join(', '))}</p>${w.summary ? `<blockquote>${sanitize(w.summary)}</blockquote>` : ''}${t.notes ? `<div>${t.notes}</div>` : ''}<hr>`;
+    const body = t.chapters.map(c => `<h2>${esc(c.title)}</h2>${c.notes ? `<blockquote>${c.notes}</blockquote>` : ''}${c.html}${c.end ? `<blockquote>${c.end}</blockquote>` : ''}`).join('<hr>');
+    const doc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(w.title)}</title><style>body{max-width:760px;margin:2em auto;padding:0 1em;font:18px/1.6 Georgia,serif}blockquote{color:#555;border-left:3px solid #ccc;margin-left:0;padding-left:1em}</style></head><body>${head}${body}${t.end ? `<hr><div>${t.end}</div>` : ''}</body></html>`;
+    download(`${w.title.replace(/[^\p{L}\p{N} _-]+/gu, '').trim().slice(0, 80) || 'werk'} ${id}.html`, doc, 'text/html');
+  }).catch(storageError);
+}
+
+/* =====================================================================
+   Reader
+   ===================================================================== */
+const R = { id: null, text: null, ch: 0, saveT: 0, dirty: false };
+const RS = Object.assign({ fs: 18, w: 720, ff: 'Georgia,serif', theme: '' }, lsGet('reader', {}));
+function applyReaderStyle() {
+  const c = $('#rContent'); c.style.setProperty('--rfs', RS.fs + 'px'); c.style.setProperty('--rw', RS.w + 'px'); c.style.setProperty('--rff', RS.ff);
+  $('#reader').className = RS.theme; $('#rFs').value = RS.fs; $('#rW').value = RS.w; $('#rFf').value = RS.ff;
+  $$('#rTheme button').forEach(b => b.classList.toggle('on', b.dataset.t === RS.theme));
+}
+async function openReader(id) {
+  let t; try { t = await DB.get('texts', id); } catch (e) { return storageError(e); }
+  if (!t || !t.chapters.length) return toast('Kein Text gespeichert');
+  const w = S.works.get(id);
+  R.id = id; R.text = t;
+  $('#rTitle').textContent = w.title;
+  $('#rChap').innerHTML = t.chapters.map((c, i) => `<option value="${i}">${esc(c.title)}</option>`).join('');
+  $('#reader').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  applyReaderStyle();
+  const startCh = Math.max(0, Math.min(t.chapters.length - 1, (w.readCh || 1) - 1));
+  showChapter(startCh, w.readCh ? w.readPos || 0 : 0);
+  if (w.status === 'unread') updateWork(id, { status: 'reading' }, { silent: true });
+}
+function showChapter(i, pos = 0) {
+  const t = R.text; R.ch = i; const c = t.chapters[i];
+  const top = i === 0 && t.notes ? `<div class="rnotes"><b>Notizen:</b>${t.notes}</div>` : '';
+  const bottom = i === t.chapters.length - 1 && t.end ? `<div class="rnotes"><b>Schlussnotizen:</b>${t.end}</div>` : '';
+  $('#rContent').innerHTML = `${top}${t.chapters.length > 1 || c.title ? `<h2 class="chtitle">${esc(c.title)}</h2>` : ''}${c.notes ? `<div class="rnotes">${c.notes}</div>` : ''}${c.html}${c.end ? `<div class="rnotes">${c.end}</div>` : ''}${bottom}`
+    + (i === t.chapters.length - 1 ? `<div style="text-align:center;margin-top:3em;font-family:system-ui"><button id="rDone">✓ Als gelesen markieren</button></div>` : '');
+  $('#rChap').value = i; $('#rPrev').disabled = i === 0; $('#rNext').disabled = i === t.chapters.length - 1;
+  $('#rPos').textContent = `Kapitel ${i + 1} / ${t.chapters.length}`;
+  requestAnimationFrame(() => { const b = $('#rbody'); b.scrollTop = pos * (b.scrollHeight - b.clientHeight); });
+  const d = $('#rDone'); if (d) d.onclick = async () => { await updateWork(R.id, { status: 'read', readCh: t.chapters.length, readPos: 1, readAt: Date.now(), newFrom: undefined }); toast('✓ Als gelesen markiert'); closeReader(); };
+  R.dirty = true; saveReadPos(true);
+}
+function readPos() { const b = $('#rbody'); const max = b.scrollHeight - b.clientHeight; return max > 0 ? Math.round(1000 * b.scrollTop / max) / 1000 : 0; }
+async function saveReadPos(force) {
+  if (!R.id) return;
+  const now = Date.now();
+  if (!force && now - R.saveT < 30000) return;   // gedrosselt: höchstens alle 30 s
+  R.saveT = now;
+  const w = S.works.get(R.id); if (!w) return;
+  const ch = R.ch + 1, pos = readPos();
+  const patch = { readCh: ch, readPos: pos, readAt: now };
+  if (w.newFrom && ch >= w.newFrom) patch.newFrom = undefined;
+  if (w.readCh === ch && Math.abs((w.readPos || 0) - pos) < 0.01) return;
+  try { await updateWork(R.id, patch, { silent: true }); } catch {}
+}
+function closeReader() { saveReadPos(true); R.id = null; R.text = null; $('#reader').classList.add('hidden'); $('#rSet').classList.add('hidden'); if (!modals.length) document.body.style.overflow = ''; refresh(); }
+
+/* =====================================================================
+   Tags-Ansicht
+   ===================================================================== */
+function renderTagSide() {
+  const st = tagStats(), T = S.T;
+  const cnt = {}; for (const s of st.values()) cnt[s.type] = (cnt[s.type] || 0) + 1;
+  $('#tTypes').innerHTML = `<button data-ttype="" class="${!T.type ? 'on' : ''}"><span>Alle</span><span class="n">${st.size}</span></button>`
+    + TYPES.filter(([k]) => cnt[k]).map(([k, l]) => `<button data-ttype="${k}" class="${T.type === k ? 'on' : ''}"><span>${l}</span><span class="n">${cnt[k]}</span></button>`).join('');
+  $('#tGroupList').innerHTML = `<button data-tgroup="" class="${!T.group ? 'on' : ''}"><span>Alle Tags</span></button>`
+    + S.groups.map(g => `<button data-tgroup="${esc(g.id)}" class="${T.group === g.id ? 'on' : ''}"><span><span class="chip" style="padding:0;border:none;background:none"><span class="dot" style="background:${esc(g.color)}"></span></span> ${esc(g.name)}</span><span class="n">${groupTags(g.id).size}</span></button>`).join('')
+    || '';
+  $('#tOnlySet').checked = T.onlySet; $('#tNoGroup').checked = T.noGroup; $('#tShowAlias').checked = T.showAlias;
+}
+function tagRows() {
+  const st = tagStats(), T = S.T, q = T.q.toLowerCase();
+  let rows = [...st.values()];
+  if (T.showAlias) {
+    // Aliase einzeln als eigene Zeilen
+    for (const s of st.values()) for (const raw of s.raws) rows.push({ c: raw, aliasOf: s.c, n: 0, type: s.type, raws: new Set() });
+  }
+  rows = rows.filter(s => {
+    if (T.type && s.type !== T.type) return false;
+    const inf = tinfo(s.aliasOf || s.c);
+    if (T.group && !(inf.groups || []).includes(T.group)) return false;
+    if (T.noGroup && (inf.groups || []).length) return false;
+    if (T.onlySet && !s.aliasOf && !Object.keys(tinfo(s.c)).length && !s.raws.size) return false;
+    if (q && !(label(s.c).toLowerCase().includes(q) || s.c.toLowerCase().includes(q) || [...s.raws].some(r => r.toLowerCase().includes(q)))) return false;
+    return true;
+  });
+  const by = { count: (a, b) => b.n - a.n || label(a.c).localeCompare(label(b.c)), name: (a, b) => label(a.c).localeCompare(label(b.c), 'de', { sensitivity: 'base' }), type: (a, b) => TYPES.findIndex(t => t[0] === a.type) - TYPES.findIndex(t => t[0] === b.type) || b.n - a.n };
+  rows.sort(by[T.sort] || by.count);
+  return rows;
+}
+function renderTags() {
+  const rows = tagRows();
+  $('#tCount').textContent = `${fmtN(rows.length)} Tags`;
+  $('#tGroupChips').innerHTML = S.groups.map(g => `<span class="chip" data-editgroup="${esc(g.id)}" title="Gruppe bearbeiten"><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)} <span class="muted">${groupTags(g.id).size}</span></span>`).join('')
+    + `<span class="chip" id="tAddGroup2">＋ Gruppe</span>`;
+  const shown = rows.slice(0, S.tagShown);
+  $('#tBody').innerHTML = shown.map(s => {
+    const key = s.aliasOf || s.c, inf = tinfo(key);
+    const gs = (inf.groups || []).map(groupById).filter(Boolean);
+    return `<tr data-c="${esc(s.c)}"><td><input type="checkbox" data-sel="${esc(s.c)}"${S.tagSel.has(s.c) ? ' checked' : ''}></td>
+      <td><span class="tn" data-edit="${esc(key)}">${esc(label(s.c))}</span>${s.aliasOf ? ` <span class="al">→ ${esc(label(s.aliasOf))}</span>` : ''}${inf.label && !s.aliasOf ? ` <span class="al">(${esc(s.c)})</span>` : ''}${s.raws.size ? ` <span class="al" title="${esc([...s.raws].join('\n'))}">+${s.raws.size} zusammengefasst</span>` : ''}${inf.note ? ` <span class="al" title="${esc(inf.note)}">📝</span>` : ''}</td>
+      <td class="hide-narrow"><span class="ttype" style="color:var(--t-${s.type})">${esc(TYPE_LABEL[s.type])}</span></td>
+      <td style="text-align:right;font-variant-numeric:tabular-nums">${s.aliasOf ? '' : `<a href="#" data-filter="${esc(s.c)}">${s.n}</a>`}</td>
+      <td><div class="chips">${gs.map(g => `<span class="chip" style="padding:1px 7px"><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}</span>`).join('')}</div></td>
+      <td class="flags hide-narrow" style="white-space:nowrap">${inf.star ? '<span title="Favorit">★</span>' : ''}${inf.hide ? '<span title="Auf Karten ausgeblendet">🙈</span>' : ''}${inf.block ? '<span title="Gemieden">⛔</span>' : ''}<button class="small ghost" data-edit="${esc(key)}">⚙</button></td></tr>`;
+  }).join('') || `<tr><td colspan="6" class="empty">${S.works.size ? 'Keine Tags passen.' : 'Noch keine Werke – Tags erscheinen, sobald Werke gespeichert sind.'}</td></tr>`;
+  $('#tMore').classList.toggle('hidden', rows.length <= S.tagShown);
+  $('#tAll').checked = shown.length > 0 && shown.every(s => S.tagSel.has(s.c));
+  renderBulk();
+}
+function renderBulk() {
+  const n = S.tagSel.size, bar = $('#bulkbar');
+  bar.classList.toggle('hidden', !n);
+  if (!n) return;
+  bar.innerHTML = `<b>${n} ausgewählt</b>
+    <button data-bulk="merge" ${n < 2 ? 'disabled' : ''}>🔗 Zusammenfassen</button>
+    <button data-bulk="group">🏷 Zu Gruppe …</button>
+    <button data-bulk="ungroup">Aus Gruppen nehmen</button>
+    <button data-bulk="star">★</button><button data-bulk="hide">🙈 Ausblenden</button><button data-bulk="block">⛔ Meiden</button>
+    <button data-bulk="reset">Zurücksetzen</button><span class="grow"></span><button data-bulk="clear" class="ghost">Auswahl aufheben</button>`;
+}
+async function bulkAction(act) {
+  const sel = [...S.tagSel];
+  if (act === 'clear') { S.tagSel.clear(); return renderTags(); }
+  if (act === 'merge') return openMerge(sel);
+  if (act === 'group') return pickGroup(async gid => { sel.forEach(c => { const k = canon(c); setTag(k, { groups: uniq([...(tinfo(k).groups || []), gid]) }); }); S.tagSel.clear(); await commitTags(); });
+  if (act === 'ungroup') { sel.forEach(c => setTag(canon(c), { groups: undefined })); }
+  if (act === 'star' || act === 'hide' || act === 'block') { const all = sel.every(c => tinfo(canon(c))[act]); sel.forEach(c => setTag(canon(c), { [act]: !all })); }
+  if (act === 'reset') { if (!confirm(`Einstellungen von ${sel.length} Tags zurücksetzen (Gruppen, Name, Markierungen, Zusammenfassung)?`)) return; sel.forEach(c => { delete S.tagInfo[c]; }); }
+  S.tagSel.clear(); await commitTags();
+}
+function openMerge(sel) {
+  const st = tagStats();
+  const opts = sel.map(c => ({ c, n: (st.get(c) || {}).n || 0 })).sort((a, b) => b.n - a.n);
+  const m = openModal(`<h2>Tags zusammenfassen</h2>
+    <p class="muted">Die anderen Tags werden unter dem gewählten Tag geführt: Filter, Zählung und Karten behandeln sie als einen Tag. Auf AO3 und in den gespeicherten Daten bleibt alles unverändert, das Zusammenfassen lässt sich jederzeit lösen.</p>
+    <div class="revlist">${opts.map((o, i) => `<label><input type="radio" name="mt" value="${esc(o.c)}"${i === 0 ? ' checked' : ''}><span>${esc(label(o.c))} <span class="muted">(${o.n})</span></span></label>`).join('')}
+      <label><input type="radio" name="mt" value="__custom"><span>Anderer Name: <input id="mCustom" list="dlTags" placeholder="z. B. Enemies to Lovers" style="width:260px"></span></label></div>
+    <div class="row" style="margin-top:14px"><span class="grow"></span><button data-x>Abbrechen</button><button class="primary" id="mGo">Zusammenfassen</button></div>`);
+  $('#mCustom', m).onfocus = () => { $('input[value="__custom"]', m).checked = true; };
+  $('#mGo', m).onclick = async () => {
+    let target = $('input[name=mt]:checked', m).value;
+    if (target === '__custom') { const v = $('#mCustom', m).value.trim(); if (!v) return toast('Namen eingeben'); target = findTagByLabel(v) || v; }
+    target = canon(target);
+    const tInf = tinfo(target); let groups = tInf.groups || []; let star = tInf.star, hide = tInf.hide, block = tInf.block;
+    for (const c of sel) {
+      if (c === target) continue;
+      const inf = tinfo(c); groups = uniq([...groups, ...(inf.groups || [])]); star = star || inf.star; block = block || inf.block;
+      // Aliase, die auf c zeigten, zeigen jetzt auf target
+      for (const [k, v] of Object.entries(S.tagInfo)) if (v.alias === c) setTag(k, { alias: target });
+      S.tagInfo[c] = { alias: target };
+    }
+    if (S.tagInfo[target] && S.tagInfo[target].alias) delete S.tagInfo[target].alias;
+    setTag(target, { groups, star, hide, block });
+    S.tagSel.clear(); closeModal(m.parentElement); await commitTags();
+    toast(`✓ Zusammengefasst unter „${label(target)}“`);
+  };
+}
+function pickGroup(cb) {
+  const m = openModal(`<h2>Gruppe wählen</h2><div class="flist" style="margin:10px 0">${S.groups.map(g => `<button data-g="${esc(g.id)}"><span><span class="chip" style="padding:0;border:none;background:none"><span class="dot" style="background:${esc(g.color)}"></span></span> ${esc(g.name)}</span></button>`).join('') || '<span class="muted">Noch keine Gruppen.</span>'}</div>
+    <div class="row"><input id="pgNew" placeholder="Neue Gruppe …" class="grow"><button id="pgAdd">＋ Anlegen</button></div>`);
+  m.onclick = e => { const b = e.target.closest('[data-g]'); if (b) { closeModal(m.parentElement); cb(b.dataset.g); } };
+  const add = async () => { const v = $('#pgNew', m).value.trim(); if (!v) return; const g = newGroup(v); await saveMeta(); closeModal(m.parentElement); cb(g.id); };
+  $('#pgAdd', m).onclick = add; $('#pgNew', m).onkeydown = e => { if (e.key === 'Enter') add(); };
+}
+function newGroup(name) { const g = { id: 'g' + uid(), name, color: GROUP_COLORS[S.groups.length % GROUP_COLORS.length], order: S.groups.length }; S.groups.push(g); return g; }
+function editGroup(id) {
+  const g = id ? groupById(id) : null;
+  const m = openModal(`<h2>${g ? 'Gruppe bearbeiten' : 'Neue Gruppe'}</h2>
+    <p class="muted small">Gruppen sind eigene Ordner für Tags (z. B. „Lieblings-Ships“, „Tropes“, „Stimmung: Fluff“). Ein Tag kann in mehreren Gruppen sein; in der Werkliste filtert eine Gruppe nach Werken mit mindestens einem ihrer Tags.</p>
+    <input id="gName" value="${esc(g ? g.name : '')}" placeholder="Name" style="width:100%">
+    <div class="colors" style="margin-top:12px">${GROUP_COLORS.map(c => `<span data-c="${c}" style="background:${c}" class="${(g ? g.color : GROUP_COLORS[S.groups.length % GROUP_COLORS.length]) === c ? 'on' : ''}"></span>`).join('')}</div>
+    <div class="row" style="margin-top:16px">${g ? '<button class="danger" id="gDel">Gruppe löschen</button>' : ''}<span class="grow"></span><button data-x>Abbrechen</button><button class="primary" id="gSave">Speichern</button></div>`);
+  let color = (g && g.color) || GROUP_COLORS[S.groups.length % GROUP_COLORS.length];
+  $('.colors', m).onclick = e => { const c = e.target.dataset.c; if (!c) return; color = c; $$('.colors span', m).forEach(x => x.classList.toggle('on', x.dataset.c === c)); };
+  $('#gSave', m).onclick = async () => {
+    const name = $('#gName', m).value.trim(); if (!name) return toast('Namen eingeben');
+    if (g) Object.assign(g, { name, color }); else Object.assign(newGroup(name), { color });
+    S.groups = S.groups.map(x => ({ ...x }));
+    closeModal(m.parentElement); await commitTags();
+  };
+  if (g) $('#gDel', m).onclick = async () => {
+    if (!confirm(`Gruppe „${g.name}“ löschen? Die Tags bleiben erhalten.`)) return;
+    S.groups = S.groups.filter(x => x.id !== id);
+    for (const k of Object.keys(S.tagInfo)) if ((S.tagInfo[k].groups || []).includes(id)) setTag(k, { groups: S.tagInfo[k].groups.filter(x => x !== id) });
+    if (S.F.group === id) { S.F.group = ''; saveFilters(); }
+    if (S.T.group === id) S.T.group = '';
+    closeModal(m.parentElement); await commitTags();
+  };
+  setTimeout(() => $('#gName', m).focus(), 30);
+}
+const ao3TagPath = t => t.replace(/\//g, '*s*').replace(/&/g, '*a*').replace(/\./g, '*d*').replace(/\?/g, '*q*').replace(/#/g, '*h*');
+function openTagEditor(name) {
+  const c = canon(name);
+  const st = tagStats().get(c) || { n: 0, raws: new Set(), type: 'own' };
+  const inf = tinfo(c);
+  const aliases = Object.entries(S.tagInfo).filter(([k, v]) => v.alias && canon(k) === c && k !== c).map(([k]) => k);
+  const m = openModal(`<h2>${esc(label(c))}</h2>
+    <div class="muted small">${esc(TYPE_LABEL[st.type] || '')} · ${st.n} ${st.n === 1 ? 'Werk' : 'Werke'}${inf.label ? ' · AO3-Name: ' + esc(c) : ''} · <a href="${AO3}/tags/${encodeURIComponent(ao3TagPath(c))}/works" target="_blank" rel="noopener noreferrer">auf AO3 ↗</a></div>
+    <h3>Anzeigename</h3>
+    <input id="teLabel" value="${esc(inf.label || '')}" placeholder="${esc(c)}" style="width:100%">
+    <h3>Markierungen</h3>
+    <label class="check"><input type="checkbox" id="teStar"${inf.star ? ' checked' : ''}> ★ Favorit (auf Karten hervorgehoben)</label>
+    <label class="check"><input type="checkbox" id="teHide"${inf.hide ? ' checked' : ''}> 🙈 Auf Karten ausblenden (z. B. nichtssagende Tags)</label>
+    <label class="check"><input type="checkbox" id="teBlock"${inf.block ? ' checked' : ''}> ⛔ Meiden – Werke mit diesem Tag in der Liste ausblenden</label>
+    <h3>Gruppen</h3>
+    <div class="chips" id="teGroups">${S.groups.map(g => `<span class="chip${(inf.groups || []).includes(g.id) ? ' on' : ''}" data-g="${esc(g.id)}"><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}</span>`).join('')}<span class="chip" id="teNewGroup">＋ Neue Gruppe</span></div>
+    <h3>Zusammengefasst <span class="muted" style="text-transform:none;letter-spacing:0">– diese Tags zählen als „${esc(label(c))}“</span></h3>
+    <div class="chips" id="teAliases">${aliases.map(a => `<span class="chip" data-unalias="${esc(a)}" title="Lösen">${esc(a)} <span class="x">✕</span></span>`).join('') || '<span class="muted small">keine</span>'}</div>
+    <div class="row" style="margin-top:8px"><input id="teAddAlias" list="dlTags" placeholder="Weiteren Tag hierunter zusammenfassen …" class="grow"><button id="teAddAliasBtn">＋</button></div>
+    <div class="row" style="margin-top:8px"><input id="teInto" list="dlTags" placeholder="Diesen Tag unter einem anderen zusammenfassen …" class="grow"><button id="teIntoBtn">🔗</button></div>
+    <h3>Notiz</h3>
+    <textarea id="teNote" rows="2" placeholder="z. B. was der Tag für dich bedeutet">${esc(inf.note || '')}</textarea>
+    <div class="row" style="margin-top:16px"><button data-filter="${esc(c)}">Werke anzeigen</button><span class="grow"></span><button data-x>Abbrechen</button><button class="primary" id="teSave">Speichern</button></div>`);
+  const wrap = m.parentElement;
+  let groups = [...(inf.groups || [])];
+  $('#teGroups', m).onclick = e => {
+    if (e.target.closest('#teNewGroup')) { const v = prompt('Name der neuen Gruppe:'); if (v && v.trim()) { const g = newGroup(v.trim()); groups.push(g.id); $('#teNewGroup', m).insertAdjacentHTML('beforebegin', `<span class="chip on" data-g="${esc(g.id)}"><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}</span>`); } return; }
+    const ch = e.target.closest('[data-g]'); if (!ch) return;
+    const id = ch.dataset.g; groups = groups.includes(id) ? groups.filter(x => x !== id) : [...groups, id]; ch.classList.toggle('on');
+  };
+  const save = () => setTag(c, { label: $('#teLabel', m).value.trim() || undefined, star: $('#teStar', m).checked, hide: $('#teHide', m).checked, block: $('#teBlock', m).checked, groups, note: $('#teNote', m).value.trim() || undefined });
+  $('#teSave', m).onclick = async () => { save(); closeModal(wrap); await commitTags(); };
+  $('#teAliases', m).onclick = async e => { const x = e.target.closest('[data-unalias]'); if (!x) return; setTag(x.dataset.unalias, { alias: undefined }); save(); closeModal(wrap); await commitTags(); openTagEditor(c); };
+  const addAlias = async () => {
+    const v = $('#teAddAlias', m).value.trim(); if (!v) return;
+    const a = findTagByLabel(v) || v; if (canon(a) === c) return toast('Gehört schon dazu');
+    for (const [k, val] of Object.entries(S.tagInfo)) if (val.alias === a) setTag(k, { alias: c });
+    const ai = tinfo(a); groups = uniq([...groups, ...(ai.groups || [])]);
+    S.tagInfo[a] = { alias: c }; save(); closeModal(wrap); await commitTags(); openTagEditor(c);
+  };
+  $('#teAddAliasBtn', m).onclick = addAlias; $('#teAddAlias', m).onkeydown = e => { if (e.key === 'Enter') addAlias(); };
+  const into = async () => {
+    const v = $('#teInto', m).value.trim(); if (!v) return;
+    let t = canon(findTagByLabel(v) || v); if (t === c) return toast('Das ist derselbe Tag');
+    save();
+    const mine = tinfo(c);
+    for (const [k, val] of Object.entries(S.tagInfo)) if (val.alias === c) setTag(k, { alias: t });
+    setTag(t, { groups: uniq([...(tinfo(t).groups || []), ...(mine.groups || [])]), star: tinfo(t).star || mine.star, block: tinfo(t).block || mine.block });
+    S.tagInfo[c] = { alias: t };
+    closeModal(wrap); await commitTags(); toast(`✓ „${label(c) === c ? c : label(c)}“ → „${label(t)}“`); openTagEditor(t);
+  };
+  $('#teIntoBtn', m).onclick = into; $('#teInto', m).onkeydown = e => { if (e.key === 'Enter') into(); };
+  m.addEventListener('click', e => { const f = e.target.closest('[data-filter]'); if (f) { e.preventDefault(); closeAllModals(); addIncTag(f.dataset.filter); } });
+}
+// Vorschläge: gleich bis auf Schreibweise, Reihenfolge in Beziehungen, Zusätze in Klammern / " - Autor"
+function normKey(s, type) {
+  let k = s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (type === 'fandom') k = k.replace(/\s+-\s+.*$/, '').replace(/\s*\((?:tv|movie|movies|video game|anime|manga|comics|cartoon|series|book|books|[^)]*\d{4}[^)]*)\)\s*$/, '');
+  k = k.replace(/\s*\([^)]*\)\s*$/, '');
+  if (type === 'relationship') {
+    const sep = k.includes('/') ? '/' : (k.includes('&') ? '&' : null);
+    if (sep) k = sep + k.split(sep).map(p => p.replace(/[^\p{L}\p{N}]+/gu, '')).sort().join(sep);
+  }
+  return k.replace(/[^\p{L}\p{N}/&]+/gu, '');
+}
+function suggestions() {
+  const st = tagStats(); const groups = new Map();
+  for (const s of st.values()) {
+    if (['rating', 'warning', 'category'].includes(s.type)) continue;
+    const nk = normKey(s.c, s.type); if (nk.length < 2) continue;
+    const k = s.type + '|' + nk;
+    if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s);
+  }
+  const dismissed = new Set(lsGet('dismissed', []));
+  return [...groups.entries()].filter(([k, v]) => v.length > 1 && !dismissed.has(v.map(s => s.c).sort().join('\u0001'))).map(([, v]) => v.sort((a, b) => b.n - a.n)).sort((a, b) => b.reduce((x, s) => x + s.n, 0) - a.reduce((x, s) => x + s.n, 0));
+}
+function openSuggestions() {
+  const list = suggestions();
+  const m = openModal(`<h2>Vorschläge zum Zusammenfassen</h2>
+    <p class="muted small">Tags, die sich nur in Schreibweise, Reihenfolge (A/B – B/A) oder Zusätzen wie „(Character)“ bzw. „ - Autor“ unterscheiden.</p>
+    <div id="sgList">${list.length ? list.slice(0, 100).map((g, i) => `<div class="sugg" data-i="${i}"><div class="grow">${g.map(s => `<span class="tg t-${s.type}" style="margin-right:10px">${esc(label(s.c))} <span class="muted">(${s.n})</span></span>`).join('')}</div>
+      <button class="small primary" data-merge="${i}">Unter „${esc(label(g[0].c))}“</button><button class="small" data-pick="${i}">Auswählen …</button><button class="small ghost" data-dismiss="${i}" title="Nicht mehr vorschlagen">✕</button></div>`).join('') : '<div class="empty">Keine Vorschläge – sieht aufgeräumt aus.</div>'}</div>`, 'wide');
+  m.onclick = async e => {
+    const b = e.target.closest('[data-merge],[data-pick],[data-dismiss]'); if (!b) return;
+    const i = +(b.dataset.merge ?? b.dataset.pick ?? b.dataset.dismiss); const g = list[i];
+    if (b.dataset.dismiss != null) { const d = lsGet('dismissed', []); d.push(g.map(s => s.c).sort().join('\u0001')); lsSet('dismissed', d); b.closest('.sugg').remove(); return; }
+    if (b.dataset.pick != null) { closeModal(m.parentElement); openMerge(g.map(s => s.c)); return; }
+    const target = g[0].c;
+    for (const s of g.slice(1)) {
+      const inf = tinfo(s.c);
+      setTag(target, { groups: uniq([...(tinfo(target).groups || []), ...(inf.groups || [])]) });
+      for (const [k, v] of Object.entries(S.tagInfo)) if (v.alias === s.c) setTag(k, { alias: target });
+      S.tagInfo[s.c] = { alias: target };
+    }
+    b.closest('.sugg').remove(); await commitTags();
+  };
+}
+
+/* =====================================================================
+   Hinzufügen
+   ===================================================================== */
+function updateBridgeUi() { const el = $('#bridgeState'); if (el) el.outerHTML = bridgeNote(); }
+function bridgeNote() {
+  return S.bridge ? `<div class="note ok" id="bridgeState">✓ Tampermonkey-Skript aktiv (v${esc(S.bridge)}) – das Archiv kann AO3 direkt laden. Bei eingeschränkten Werken vorher auf AO3 angemeldet sein.</div>`
+    : `<div class="note warn" id="bridgeState">Zum direkten Laden von AO3 braucht der Browser das Tampermonkey-Skript <a href="https://raw.githubusercontent.com/TheVizce/ao3-archiv/main/userscripts/ao3-archiv.user.js" target="_blank" rel="noopener">AO3-Archiv Bridge</a> (danach Seite neu laden). Ohne Skript: Reiter „Lesezeichen“ oder „Datei“.</div>`;
+}
+function openAdd(tab = 'link', hint = '') {
+  const m = openModal(`<h2>Werke hinzufügen</h2>
+    <div class="tabs"><button data-tab="link">AO3-Link</button><button data-tab="list">Liste / Lesezeichen</button><button data-tab="bm">Lesezeichen (ohne Erweiterung)</button><button data-tab="file">Datei</button></div>
+    ${hint ? `<div class="note warn" style="margin-bottom:12px">${esc(hint)}</div>` : ''}
+    <div data-pane="link">
+      ${bridgeNote()}
+      <p class="muted small">Ein oder mehrere Links bzw. Werk-IDs, beliebig getrennt (z. B. aus einer Notiz eingefügt). Es wird das ganze Werk mit allen Kapiteln gespeichert.</p>
+      <textarea id="aLinks" rows="6" placeholder="https://archiveofourown.org/works/12345678&#10;https://archiveofourown.org/works/23456789/chapters/…&#10;34567890"></textarea>
+      <div class="row" style="margin-top:10px"><span class="muted small" id="aLinkInfo"></span><span class="grow"></span><button class="primary" id="aLinkGo">Laden</button></div>
+    </div>
+    <div data-pane="list" class="hidden">
+      ${bridgeNote()}
+      <p class="muted small">Adresse einer AO3-Liste, z. B. deine Lesezeichen (<code>/users/NAME/bookmarks</code>), „Für später“ (<code>/users/NAME/readings?show=to-read</code>), eine Serie, Sammlung, Tag- oder Suchseite. Danach wählst du aus, welche Werke ins Archiv kommen.</p>
+      <input id="aListUrl" placeholder="https://archiveofourown.org/users/…/bookmarks" style="width:100%">
+      <div class="row" style="margin-top:10px">
+        <label class="small">Höchstens <input id="aListPages" type="number" value="5" min="1" max="200" style="width:70px"> Seiten (je 20 Werke)</label>
+        <span class="grow"></span><button class="primary" id="aListGo">Liste abrufen</button></div>
+    </div>
+    <div data-pane="bm" class="hidden">
+      <p>Funktioniert in jedem Browser, auch am iPhone, ganz ohne Erweiterung:</p>
+      <ol class="help">
+        <li><b>Am PC:</b> den Knopf in die Lesezeichenleiste ziehen: <a class="bm" id="aBm" href="#">📥 Ins AO3-Archiv</a></li>
+        <li><b>Am iPhone/iPad:</b> irgendeine Seite als Lesezeichen speichern, dann bearbeiten: Name „Ins AO3-Archiv“, als Adresse den Code unten einfügen. <button class="small" id="aBmCopy">Code kopieren</button>
+          <span class="code" id="aBmCode"></span></li>
+        <li>Auf AO3 ein Werk öffnen und das Lesezeichen antippen – das ganze Werk landet im Archiv (das Archiv öffnet sich dafür in einem eigenen Tab). Auf Listen (Lesezeichen, Für später, Serie, Suche …) fragt es, ob nur die Liste oder alle Werke mit Text kommen sollen.</li>
+      </ol>
+      <p class="muted small">Pop-ups für archiveofourown.org müssen erlaubt sein. Mit dem Tampermonkey-Skript gibt es auf AO3 zusätzlich den Knopf „📥 Ins Archiv“.</p>
+    </div>
+    <div data-pane="file" class="hidden">
+      <p class="muted small">Auf AO3 bei einem Werk <b>Download → HTML</b> wählen und die Datei hier einlesen. Auch gespeicherte AO3-Seiten (Werk mit „Entire Work“ oder Listen) gehen. Mehrere Dateien auf einmal möglich.</p>
+      <input type="file" id="aFiles" accept=".html,.htm,text/html" multiple>
+      <div id="aFileOut" class="small" style="margin-top:10px"></div>
+    </div>`, 'wide');
+  const wrap = m.parentElement;
+  const setTab = t => { $$('.tabs button', m).forEach(b => b.classList.toggle('on', b.dataset.tab === t)); $$('[data-pane]', m).forEach(p => p.classList.toggle('hidden', p.dataset.pane !== t)); };
+  $('.tabs', m).onclick = e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); };
+  setTab(tab);
+  // Links
+  const parseLinks = () => {
+    const v = $('#aLinks', m).value;
+    const ids = uniq([...v.matchAll(/archiveofourown\.org\/(?:collections\/[^/\s]+\/)?works\/(\d+)/g)].map(x => x[1]).concat(v.split(/[\s,;]+/).filter(x => /^\d{3,}$/.test(x))));
+    const lists = uniq([...v.matchAll(/https?:\/\/archiveofourown\.org\/[^\s"'<>]+/g)].map(x => x[0]).filter(u => !/\/works\/\d+/.test(u)));
+    return { ids, lists };
+  };
+  $('#aLinks', m).oninput = () => { const { ids, lists } = parseLinks(); const known = ids.filter(id => S.works.has(id)).length; $('#aLinkInfo', m).textContent = ids.length || lists.length ? `${ids.length} Werke${known ? ` (${known} schon im Archiv – werden aktualisiert)` : ''}${lists.length ? ` · ${lists.length} Listen` : ''}` : ''; };
+  $('#aLinkGo', m).onclick = () => {
+    const { ids, lists } = parseLinks();
+    if (!ids.length && !lists.length) return toast('Keine AO3-Links gefunden');
+    if (!S.bridge) return toast('Tampermonkey-Skript nicht aktiv – siehe Hinweis');
+    ids.forEach(id => queueWork(id, S.works.has(id) ? `Aktualisiere „${S.works.get(id).title}“` : `Lade Werk ${id}`));
+    lists.forEach(u => queueList(u, 5, false));
+    closeModal(wrap); toast(`${ids.length + lists.length} in der Warteschlange`);
+  };
+  // Liste
+  $('#aListGo', m).onclick = () => {
+    const u = $('#aListUrl', m).value.trim();
+    if (!/^https:\/\/archiveofourown\.org\//.test(u)) return toast('Bitte eine AO3-Adresse eingeben');
+    if (!S.bridge) return toast('Tampermonkey-Skript nicht aktiv – siehe Hinweis');
+    queueList(u, Math.max(1, Math.min(200, +$('#aListPages', m).value || 5)), false); closeModal(wrap);
+  };
+  // Lesezeichen
+  const code = 'javascript:' + BOOKMARKLET;
+  $('#aBm', m).href = code; $('#aBmCode', m).textContent = code;
+  $('#aBm', m).onclick = e => { e.preventDefault(); toast('In die Lesezeichenleiste ziehen – hier antippen tut nichts'); };
+  $('#aBmCopy', m).onclick = async () => { try { await navigator.clipboard.writeText(code); toast('✓ Kopiert'); } catch { toast('Kopieren nicht möglich – Code markieren und kopieren'); } };
+  // Dateien
+  $('#aFiles', m).onchange = async e => {
+    const out = $('#aFileOut', m); out.innerHTML = '';
+    const lists = [];
+    let ok = 0;
+    for (const f of e.target.files) {
+      try {
+        const r = parseAny(await f.text(), '');
+        if (r.kind === 'work') { await storeWork(r, { quiet: true, noRender: true }); ok++; out.insertAdjacentHTML('beforeend', `<div>✓ ${esc(f.name)} – ${esc(r.work.title)}</div>`); }
+        else { lists.push(...r.items); out.insertAdjacentHTML('beforeend', `<div>📋 ${esc(f.name)} – Liste mit ${r.items.length} Werken</div>`); }
+      } catch (e2) { out.insertAdjacentHTML('beforeend', `<div class="danger">✕ ${esc(f.name)} – ${esc(e2.message)}</div>`); }
+    }
+    rebuildDatalist(); refresh();
+    if (ok) toast(`✓ ${ok} ${ok === 1 ? 'Werk' : 'Werke'} gespeichert`);
+    if (lists.length) openReview(lists, false, 'Aus Datei');
+  };
+}
+// Auswahl vor dem Übernehmen einer Liste
+function openReview(items, withText, title) {
+  const m = openModal(`<h2>${items.length} Werke gefunden${title ? ` <span class="muted" style="font-weight:400">· ${esc(title)}</span>` : ''}</h2>
+    <div class="row" style="margin:8px 0"><button class="small" id="rvAll">Alle</button><button class="small" id="rvNew">Nur neue</button><button class="small" id="rvNone">Keine</button><span class="grow"></span><span class="muted small" id="rvInfo"></span></div>
+    <div class="revlist">${items.map(w => { const known = S.works.has(w.id); return `<label><input type="checkbox" data-id="${esc(w.id)}"${known ? '' : ' checked'}><span><b>${esc(w.title)}</b> <span class="muted">von ${esc(w.authors.map(a => a.name).join(', '))}</span>${known ? ' <span class="badge txt">schon im Archiv</span>' : ''}<br><span class="small muted">${esc(w.fandoms.slice(0, 3).join(', '))} · ${fmtN(w.words)} Wörter · Kap. ${w.chapters}/${w.chaptersTotal ?? '?'}</span></span></label>`; }).join('')}</div>
+    <label class="check" style="margin-top:12px"><input type="checkbox" id="rvText"${withText ? ' checked' : ''}${S.bridge ? '' : ' disabled'}> auch die vollständigen Texte laden ${S.bridge ? `(ca. ${Math.ceil(REQ_DELAY / 1000)} s pro Werk)` : '(nur mit Tampermonkey-Skript)'}</label>
+    <div class="row" style="margin-top:14px"><span class="grow"></span><button data-x>Abbrechen</button><button class="primary" id="rvGo">Übernehmen</button></div>`, 'wide');
+  const boxes = () => $$('input[data-id]', m);
+  const info = () => { $('#rvInfo', m).textContent = `${boxes().filter(b => b.checked).length} ausgewählt`; };
+  m.addEventListener('change', info); info();
+  $('#rvAll', m).onclick = () => { boxes().forEach(b => b.checked = true); info(); };
+  $('#rvNone', m).onclick = () => { boxes().forEach(b => b.checked = false); info(); };
+  $('#rvNew', m).onclick = () => { boxes().forEach(b => b.checked = !S.works.has(b.dataset.id)); info(); };
+  $('#rvGo', m).onclick = async () => {
+    const ids = new Set(boxes().filter(b => b.checked).map(b => b.dataset.id));
+    const sel = items.filter(w => ids.has(w.id)); if (!sel.length) return closeModal(m.parentElement);
+    try { await storeMetaList(sel); } catch { return; }
+    if ($('#rvText', m).checked) sel.forEach(w => queueWork(w.id, `Text: „${w.title}“`));
+    closeModal(m.parentElement); toast(`✓ ${sel.length} ${sel.length === 1 ? 'Werk' : 'Werke'} übernommen`);
+  };
+}
+
+/* =====================================================================
+   Menü-Aktionen
+   ===================================================================== */
+function checkUpdates() {
+  if (!S.bridge) return openAdd('link', 'Zum Prüfen auf neue Kapitel braucht es das Tampermonkey-Skript.');
+  const list = [...S.works.values()].filter(w => !w.complete && !w.gone);
+  if (!list.length) return toast('Keine laufenden Werke');
+  if (!confirm(`${list.length} laufende Werke auf neue Kapitel prüfen? Das dauert etwa ${Math.ceil(list.length * REQ_DELAY / 60000)} Minuten (Tab offen lassen). Werke mit gespeichertem Text bekommen den neuen Text gleich mit.`)) return;
+  list.forEach(w => queueWork(w.id, `Prüfe „${w.title}“`));
+}
+function loadMissing() {
+  if (!S.bridge) return openAdd('bm', 'Zum Laden der Texte braucht es das Tampermonkey-Skript – oder öffne die Werke auf AO3 und tippe dort auf das Lesezeichen.');
+  const list = [...S.works.values()].filter(w => !w.gone && (!S.textIds.has(w.id) || (w.textChapters && w.textChapters < w.chapters)));
+  if (!list.length) return toast('Alle Texte sind vorhanden');
+  if (!confirm(`${list.length} Werke ohne (vollständigen) Text auf diesem Gerät laden? Etwa ${Math.ceil(list.length * REQ_DELAY / 60000)} Minuten.`)) return;
+  list.forEach(w => queueWork(w.id, `Text: „${w.title}“`));
+}
+async function exportBackup() {
+  const withText = S.textIds.size && confirm(`Texte mit ins Backup? (${S.textIds.size} Werke mit Text – die Datei wird dann deutlich größer)\n\nOK = mit Texten · Abbrechen = nur Metadaten, Tags und Angaben`);
+  let texts = [];
+  if (withText) { try { texts = await DB.all('texts'); } catch (e) { return storageError(e); } }
+  const data = { format: 'ao3-archiv-backup', version: 1, exported_at: new Date().toISOString(), works: [...S.works.values()], tagInfo: S.tagInfo, groups: S.groups, texts };
+  download(`ao3-archiv-backup_${today()}${withText ? '_mit-texten' : ''}.json`, JSON.stringify(data), 'application/json');
+}
+async function importBackup(file) {
+  let d; try { d = JSON.parse(await file.text()); } catch { return toast('Datei ist kein gültiges JSON'); }
+  if (d.format !== 'ao3-archiv-backup' || !Array.isArray(d.works)) return toast('Kein Backup des AO3-Archivs');
+  if (!confirm(`Backup vom ${new Date(d.exported_at).toLocaleString('de-DE')} einspielen?\n\n${d.works.length} Werke${d.texts && d.texts.length ? `, ${d.texts.length} Texte` : ''}. Wird mit dem aktuellen Archiv zusammengeführt: gleiche Werke werden durch das Backup ersetzt, nichts wird gelöscht.`)) return;
+  try {
+    const works = d.works.filter(w => w && w.id).map(w => normWork({ ...w }));
+    await DB.putWorks(works);
+    const ti = { ...S.tagInfo, ...(d.tagInfo || {}) };
+    const groups = [...S.groups]; for (const g of d.groups || []) if (g && g.id && !groups.some(x => x.id === g.id)) groups.push(g);
+    await DB.putMeta(ti, groups);
+    for (const t of d.texts || []) if (t && t.id && Array.isArray(t.chapters)) { t.chapters = t.chapters.map(c => ({ ...c, html: sanitize(c.html), notes: sanitize(c.notes), end: sanitize(c.end) })); t.notes = sanitize(t.notes); t.end = sanitize(t.end); await DB.putText(t); S.textIds.add(String(t.id)); }
+    works.forEach(w => S.works.set(w.id, w)); S.tagInfo = ti; S.groups = groups;
+  } catch (e) { storageError(e); toast('Backup nur teilweise eingespielt – siehe Fehlermeldung', 6000); }
+  invalidateTags(); rebuildDatalist(); refresh(); toast('✓ Backup eingespielt');
+}
+async function showStorage() {
+  let est = null; try { est = navigator.storage && await navigator.storage.estimate(); } catch {}
+  let persisted = null; try { persisted = navigator.storage && navigator.storage.persisted && await navigator.storage.persisted(); } catch {}
+  const ws = [...S.works.values()];
+  const by = k => STATUSES.map(([s, l]) => `${l}: <b>${ws.filter(w => w.status === s).length}</b>`).join(' · ');
+  const words = ws.reduce((a, w) => a + (w.words || 0), 0), readWords = ws.filter(w => w.status === 'read').reduce((a, w) => a + (w.words || 0), 0);
+  const st = tagStats();
+  const top = t => [...st.values()].filter(s => s.type === t).sort((a, b) => b.n - a.n).slice(0, 8).map(s => `${esc(label(s.c))} <span class="muted">${s.n}</span>`).join(' · ') || '–';
+  openModal(`<h2>Speicher &amp; Statistik</h2>
+    <dl class="kv" style="margin-top:12px">
+      <dt>Werke</dt><dd><b>${fmtN(ws.length)}</b> · ${by()}</dd>
+      <dt>Wörter</dt><dd>${fmtN(words)} gesamt · ${fmtN(readWords)} gelesen</dd>
+      <dt>Texte</dt><dd>${fmtN(S.textIds.size)} Werke mit Text auf diesem Gerät</dd>
+      <dt>Tags</dt><dd>${fmtN(st.size)} · ${Object.values(S.tagInfo).filter(v => v.alias).length} zusammengefasst · ${S.groups.length} Gruppen</dd>
+      <dt>Speicher</dt><dd>${est ? `${(est.usage / 1048576).toFixed(1)} MB von ${(est.quota / 1048576 / 1024).toFixed(1)} GB belegt (alle Tools unter dieser Adresse)` : 'unbekannt'} · dauerhaft: ${persisted ? 'ja ✓' : 'nein'}</dd>
+    </dl>
+    <h3>Häufigste Fandoms</h3><div class="small">${top('fandom')}</div>
+    <h3>Häufigste Beziehungen</h3><div class="small">${top('relationship')}</div>
+    <h3>Häufigste zusätzliche Tags</h3><div class="small">${top('freeform')}</div>
+    <p class="muted small" style="margin-top:16px">Metadaten, Angaben und Tag-Ordnung werden über den GitHub-Sync der Startseite abgeglichen. Die Texte bleiben auf jedem Gerät für sich (zu groß fürs Daten-Repo) – auf einem neuen Gerät mit „Fehlende Texte laden“ oder per Backup mit Texten holen.</p>`);
+}
+function showHelp() {
+  openModal(`<h2>Anleitung</h2><div class="help">
+    <h3>Werke speichern</h3>
+    <ul>
+      <li><b>Lesezeichen (überall, auch iPhone):</b> unter ＋ Hinzufügen → „Lesezeichen“ einrichten. Auf AO3 bei einem Werk antippen – das ganze Werk mit allen Kapiteln kommt ins Archiv. Auf Listen (deine Lesezeichen, Für später, Serien, Suchen) wahlweise nur die Liste oder alles mit Text.</li>
+      <li><b>Tampermonkey-Skript (PC):</b> damit lädt das Archiv AO3 selbst: Links einfügen, ganze Listen über mehrere Seiten abrufen, laufende Werke auf neue Kapitel prüfen, fehlende Texte nachladen. Auf AO3 erscheint ein Knopf „📥 Ins Archiv“.</li>
+      <li><b>Datei:</b> AO3 → Download → HTML, Datei hier einlesen.</li>
+      <li>Gespeichert werden alle Metadaten und der komplette Text. Wird ein Werk auf AO3 gelöscht, bleibt es hier lesbar (Markierung „auf AO3 gelöscht“).</li>
+    </ul>
+    <h3>Tags organisieren (Reiter „Tags“)</h3>
+    <ul>
+      <li><b>Zusammenfassen:</b> mehrere Tags auswählen → 🔗. Z. B. „Enemies to Lovers“, „enemies to lovers“ und „Enemies To Lovers“ zählen dann als einer. 💡 schlägt Kandidaten vor. Lässt sich jederzeit lösen; die AO3-Daten bleiben unverändert.</li>
+      <li><b>Gruppen:</b> eigene Ordner wie „Lieblings-Ships“ oder „Tropes“ mit Farbe. In der Werkliste nach Gruppe filtern.</li>
+      <li><b>Anzeigename:</b> lange AO3-Namen kürzen („Harry Potter - J. K. Rowling“ → „Harry Potter“).</li>
+      <li><b>★ Favorit</b> hebt hervor, <b>🙈 Ausblenden</b> versteckt nichtssagende Tags auf den Karten, <b>⛔ Meiden</b> blendet Werke mit dem Tag aus der Liste aus.</li>
+      <li><b>Eigene Tags</b> vergibst du im Werk (Detailansicht); sie verhalten sich wie AO3-Tags.</li>
+    </ul>
+    <h3>Filtern &amp; Lesen</h3>
+    <ul>
+      <li>Tag auf einer Karte antippen = danach filtern. In der Seitenleiste Tags einschließen oder (Häkchen „ausschließen“) ausschließen.</li>
+      <li>Suche: mehrere Wörter = alle müssen vorkommen, <code>-wort</code> schließt aus.</li>
+      <li>📖 Lesen: der Lesestand (Kapitel und Stelle) wird gemerkt. Neue Kapitel werden mit „Neu ab Kap. X“ markiert.</li>
+    </ul>
+    <h3>Daten</h3>
+    <p>Alles liegt lokal im Browser (IndexedDB <code>ao3-archiv</code>). Werke, Angaben und Tag-Ordnung laufen über den GitHub-Sync der Startseite (☁︎ unten links); Texte bleiben pro Gerät. Backup über das Menü ⋯.</p>
+  </div>`);
+}
+
+/* =====================================================================
+   Ereignisse
+   ===================================================================== */
+function setView(v) {
+  S.view = v; lsSet('view', v);
+  $$('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#worksView').classList.toggle('hidden', v !== 'works'); $('#tagsView').classList.toggle('hidden', v !== 'tags');
+  $('#sideWorks').classList.toggle('hidden', v !== 'works'); $('#sideTags').classList.toggle('hidden', v !== 'tags');
+  $('#q').value = v === 'works' ? S.F.q : S.T.q;
+  $('#q').placeholder = v === 'works' ? 'Suchen: Titel, Autor, Tag, Zusammenfassung …  (-wort schließt aus)' : 'Tags suchen …';
+  refresh();
+}
+function bind() {
+  $('#viewSeg').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); };
+  $('#q').oninput = debounce(e => { if (S.view === 'works') { S.F.q = e.target.value.trim(); renderList(); } else { S.T.q = e.target.value.trim(); S.tagShown = 200; renderTags(); } }, 160);
+  $('#btnAdd').onclick = () => openAdd();
+  $('#btnMenu').onclick = e => { e.stopPropagation(); $('#menuPop').classList.toggle('hidden'); };
+  document.addEventListener('click', e => { if (!e.target.closest('.menu')) $('#menuPop').classList.add('hidden'); });
+  $('#menuPop').onclick = e => {
+    const b = e.target.closest('[data-m]'); if (!b) return; $('#menuPop').classList.add('hidden');
+    ({ checkUpdates, loadMissing, export: exportBackup, import: () => $('#fileBackup').click(), storage: showStorage, help: showHelp })[b.dataset.m]();
+  };
+  $('#fileBackup').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); };
+  $('#errClose').onclick = () => $('#errbar').classList.add('hidden');
+  $('#jobCancel').onclick = () => Jobs.cancel();
+  // Seitenleiste mobil
+  const side = $('#side'), scrim = $('#scrim');
+  $('#btnSide').onclick = () => { side.classList.add('open'); scrim.classList.remove('hidden'); };
+  scrim.onclick = () => { side.classList.remove('open'); scrim.classList.add('hidden'); };
+  // Filter
+  $('#fStatus').innerHTML = '<option value="">Alle</option>' + STATUSES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+  const fset = (k, v) => { S.F[k] = v; saveFilters(); refresh(); };
+  $('#fStatus').onchange = e => fset('status', e.target.value);
+  $('#fFav').onchange = e => fset('fav', e.target.checked);
+  $('#fNew').onchange = e => fset('newc', e.target.checked);
+  $('#fText').onchange = e => fset('text', e.target.checked);
+  $('#fGone').onchange = e => fset('gone', e.target.checked);
+  $('#fBlocked').onchange = e => fset('showBlocked', e.target.checked);
+  $('#fComplete').onchange = e => fset('complete', e.target.value);
+  $('#fWords').onchange = e => fset('words', e.target.value);
+  $('#fRatings').onclick = e => { const c = e.target.closest('[data-r]'); if (!c) return; const r = c.dataset.r; fset('ratings', S.F.ratings.includes(r) ? S.F.ratings.filter(x => x !== r) : [...S.F.ratings, r]); };
+  $('#fTagIn').onkeydown = e => {
+    if (e.key !== 'Enter') return; e.preventDefault();
+    const c = findTagByLabel(e.target.value); if (!c) return toast('Tag nicht gefunden');
+    const ex = $('#fTagEx').checked;
+    S.F.inc = S.F.inc.filter(x => x !== c); S.F.exc = S.F.exc.filter(x => x !== c);
+    (ex ? S.F.exc : S.F.inc).push(c); e.target.value = ''; saveFilters(); refresh();
+  };
+  $('#fTagChips').onclick = e => { const c = e.target.closest('[data-inc],[data-exc]'); if (!c) return; S.F.inc = S.F.inc.filter(x => x !== c.dataset.inc); S.F.exc = S.F.exc.filter(x => x !== c.dataset.exc); saveFilters(); refresh(); };
+  $('#fTagHelp').onclick = () => toast('Tag eintippen und Enter. Mit Häkchen „ausschließen“ werden Werke mit dem Tag ausgeblendet. Tags auf den Karten antippen geht auch.', 6000);
+  $('#fGroups').onclick = e => { const b = e.target.closest('[data-group]'); if (b) fset('group', S.F.group === b.dataset.group ? '' : b.dataset.group); };
+  $('#fFandoms').onclick = e => { const b = e.target.closest('[data-addtag]'); if (!b) return; const c = b.dataset.addtag; if (S.F.inc.includes(c)) { S.F.inc = S.F.inc.filter(x => x !== c); saveFilters(); refresh(); } else addIncTag(c); };
+  $('#fReset').onclick = () => { Object.assign(S.F, { q: '', status: '', fav: false, newc: false, text: false, gone: false, showBlocked: false, complete: '', ratings: [], words: '', inc: [], exc: [], group: '' }); $('#q').value = ''; saveFilters(); refresh(); };
+  $('#sort').value = S.F.sort; $('#sort').onchange = e => fset('sort', e.target.value);
+  document.body.classList.toggle('compact', !!lsGet('compact', false));
+  $('#btnCompact').onclick = () => { const c = !document.body.classList.contains('compact'); document.body.classList.toggle('compact', c); lsSet('compact', c); };
+  // Karten
+  $('#list').onclick = e => {
+    const tg = e.target.closest('[data-tag]'); if (tg) { addIncTag(tg.dataset.tag); return; }
+    const card = e.target.closest('.card'); if (!card) return;
+    if (e.target.closest('[data-more]')) { const w = S.works.get(card.dataset.id); const tags = workTags(w).filter(t => TAG_ORDER.includes(t.t)).sort((a, b) => TAG_ORDER.indexOf(a.t) - TAG_ORDER.indexOf(b.t)); $('.tags', card).innerHTML = tags.map(t => tagHtml(t.c, t.t)).join(''); return; }
+    if (e.target.closest('a[href]')) return;
+    openDetail(card.dataset.id);
+  };
+  new IntersectionObserver(es => { if (es.some(x => x.isIntersecting) && S.view === 'works') renderMore(); }, { rootMargin: '600px' }).observe($('#sentinel'));
+  // Tags-Ansicht
+  const tset = (k, v) => { S.T[k] = v; S.tagShown = 200; const { q, ...rest } = S.T; lsSet('tagview', rest); renderTagSide(); renderTags(); };
+  $('#tTypes').onclick = e => { const b = e.target.closest('[data-ttype]'); if (b) tset('type', b.dataset.ttype); };
+  $('#tGroupList').onclick = e => { const b = e.target.closest('[data-tgroup]'); if (b) tset('group', b.dataset.tgroup); };
+  $('#tOnlySet').onchange = e => tset('onlySet', e.target.checked);
+  $('#tNoGroup').onchange = e => tset('noGroup', e.target.checked);
+  $('#tShowAlias').onchange = e => tset('showAlias', e.target.checked);
+  $('#tSort').value = S.T.sort; $('#tSort').onchange = e => tset('sort', e.target.value);
+  $('#tAddGroup').onclick = () => editGroup(null);
+  $('#tSugg').onclick = openSuggestions;
+  $('#tMoreBtn').onclick = () => { S.tagShown += 300; renderTags(); };
+  $('#tGroupChips').onclick = e => { if (e.target.closest('#tAddGroup2')) return editGroup(null); const c = e.target.closest('[data-editgroup]'); if (c) editGroup(c.dataset.editgroup); };
+  $('#tAll').onchange = e => { const rows = tagRows().slice(0, S.tagShown); rows.forEach(s => e.target.checked ? S.tagSel.add(s.c) : S.tagSel.delete(s.c)); renderTags(); };
+  $('#tBody').onclick = e => {
+    const sel = e.target.closest('[data-sel]'); if (sel) { sel.checked ? S.tagSel.add(sel.dataset.sel) : S.tagSel.delete(sel.dataset.sel); renderBulk(); return; }
+    const f = e.target.closest('[data-filter]'); if (f) { e.preventDefault(); addIncTag(f.dataset.filter); return; }
+    const ed = e.target.closest('[data-edit]'); if (ed) openTagEditor(ed.dataset.edit);
+  };
+  $('#bulkbar').onclick = e => { const b = e.target.closest('[data-bulk]'); if (b) bulkAction(b.dataset.bulk); };
+  // Reader
+  $('#rClose').onclick = closeReader;
+  $('#rPrev').onclick = () => { if (R.ch > 0) showChapter(R.ch - 1); };
+  $('#rNext').onclick = () => { if (R.text && R.ch < R.text.chapters.length - 1) showChapter(R.ch + 1); };
+  $('#rChap').onchange = e => showChapter(+e.target.value);
+  $('#rbody').addEventListener('scroll', () => saveReadPos(false), { passive: true });
+  $('#rSetBtn').onclick = () => $('#rSet').classList.toggle('hidden');
+  const rs = () => { lsSet('reader', RS); applyReaderStyle(); };
+  $('#rFs').oninput = e => { RS.fs = +e.target.value; rs(); };
+  $('#rW').oninput = e => { RS.w = +e.target.value; rs(); };
+  $('#rFf').onchange = e => { RS.ff = e.target.value; rs(); };
+  $('#rTheme').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { RS.theme = b.dataset.t; rs(); } };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (modals.length) closeModal(); else if (R.id) closeReader(); return; }
+    if (R.id && !modals.length && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
+      if (e.key === 'ArrowRight' && e.altKey) $('#rNext').click();
+      if (e.key === 'ArrowLeft' && e.altKey) $('#rPrev').click();
+    }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveReadPos(true); });
+  addEventListener('pagehide', () => saveReadPos(true));
+  addEventListener('beforeunload', e => { if (Jobs.running) { e.preventDefault(); e.returnValue = ''; } });
+}
+
+/* =====================================================================
+   Start & Sync
+   ===================================================================== */
+async function loadAll() {
+  const [works, ti, groups, textIds] = await Promise.all([DB.all('works'), DB.get('meta', 'tagInfo'), DB.get('meta', 'groups'), DB.keys('texts')]);
+  S.works = new Map(works.map(w => [String(w.id), normWork(w)]));
+  S.tagInfo = ti || {}; S.groups = groups || []; S.textIds = new Set(textIds.map(String));
+  invalidateTags();
+}
+function initSync() {
+  if (!window.ToolSync) return;
+  SYNC = ToolSync.create({
+    tool: 'ao3-archiv',
+    collections: { works: 'array', tagInfo: 'map', groups: 'array' },
+    shards: 16,
+    stampDelay: 1200,
+    get: () => ({ works: [...S.works.values()], tagInfo: S.tagInfo, groups: S.groups }),
+    apply: async d => {
+      await saveReadPos(true);
+      const works = (d.works || []).filter(w => w && w.id).map(w => normWork({ ...w }));
+      const ti = d.tagInfo || {}, groups = (d.groups || []).filter(g => g && g.id);
+      try { await DB.replaceAll(works, ti, groups); } catch (e) { storageError(e); return false; }
+      S.works = new Map(works.map(w => [w.id, w])); S.tagInfo = ti; S.groups = groups;
+      invalidateTags(); rebuildDatalist();
+      // offene Ansichten auf die neuen Objekte zeigen lassen
+      if (R.id && !S.works.has(R.id)) closeReader();
+      if (!modals.length) refresh(); else refreshSoon();
+      return true;
+    }
+  });
+  SYNC && SYNC.start();
+}
+(async function start() {
+  bind();
+  try { await DB.open(); await loadAll(); }
+  catch (e) { showErr('Datenbank konnte nicht geöffnet werden: ' + (e.message || e)); return; }
+  rebuildDatalist();
+  setView(lsGet('view', 'works'));
+  Bridge.init();
+  ready = true; while (inbox.length) await handleIncoming(inbox.shift());
+  initSync();
+})();
+</script>
+</body>
+</html>

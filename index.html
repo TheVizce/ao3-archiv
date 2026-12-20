@@ -246,11 +246,20 @@ mark{background:#f0b42955;color:inherit;border-radius:2px;padding:0 1px}
 .rbot{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--rbg);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px 8px 150px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(128,128,128,.25);transition:transform .22s}
 #rPos{text-align:center;flex:1;color:var(--rmuted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rcontent mark.hit{background:#f0b429;color:#000}
+#ttsBar{position:absolute;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--rbg);border-top:1px solid rgba(128,128,128,.25);transition:transform .22s}
+#ttsBar button,#ttsBar select{background:transparent;color:inherit;border-color:rgba(128,128,128,.35)}
+#ttsBar select option,#ttsBar select optgroup{color:#000}
+#ttsBar #ttsPlay{background:var(--accent);border-color:var(--accent);color:#fff;min-width:46px}
+#ttsVoice{max-width:min(240px,42vw)}
+#reader.tts .rcontent{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
+#reader.immersive #ttsBar{transform:translateY(calc(100% + 60px))}
+.rcontent .tts-on{background:rgba(51,140,237,.18);border-radius:4px;box-shadow:0 0 0 5px rgba(51,140,237,.18)}
 a>button{color:var(--text)}
 .rset{position:absolute;right:12px;top:calc(52px + env(safe-area-inset-top,0px));background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;width:260px;z-index:2;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .rset label{display:block;margin:8px 0 4px;font-size:12px;color:var(--muted)}
 
 #toasts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+#reader:not(.hidden) ~ #toasts{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 .toast{background:#2a2a31;border:1px solid var(--line);color:var(--text);padding:9px 15px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;pointer-events:auto}
 .help p,.help li{color:#d4d4dc}
 .help h3{color:var(--text)}
@@ -369,7 +378,7 @@ a>button{color:var(--text)}
 
 <div id="reader" class="hidden">
   <div id="rProg"><i id="rProgFill"></i></div>
-  <div class="rtop"><button id="rClose" title="Schließen">✕</button><span class="rt" id="rTitle"></span><select id="rChap"></select><button id="rSetBtn" title="Darstellung">Aa</button></div>
+  <div class="rtop"><button id="rClose" title="Schließen">✕</button><span class="rt" id="rTitle"></span><select id="rChap"></select><button id="rTts" title="Vorlesen">🔊</button><button id="rSetBtn" title="Darstellung">Aa</button></div>
   <div class="rset hidden" id="rSet">
     <label>Schriftgröße</label><input type="range" id="rFs" min="13" max="28" step="1" style="width:100%">
     <label>Zeilenbreite</label><input type="range" id="rW" min="480" max="1100" step="20" style="width:100%">
@@ -378,8 +387,17 @@ a>button{color:var(--text)}
     <label class="check" style="color:var(--text);font-size:13px;margin-top:12px"><input type="checkbox" id="rTap"> Rand antippen blättert</label>
     <label class="check" style="color:var(--text);font-size:13px"><input type="checkbox" id="rHide"> Leisten beim Lesen ausblenden</label>
     <div class="muted small" style="margin-top:8px">Mitte antippen zeigt die Leisten · seitlich wischen wechselt das Kapitel</div>
+    <label>Vorlesen</label>
+    <label class="check" style="color:var(--text);font-size:13px;margin-top:2px"><input type="checkbox" id="rTtsNext"> automatisch ins nächste Kapitel</label>
+    <label class="check" style="color:var(--text);font-size:13px"><input type="checkbox" id="rTtsNotes"> Notizen der Autor*innen mitlesen</label>
   </div>
   <div id="rbody"><div class="rcontent" id="rContent"></div></div>
+  <div id="ttsBar" class="hidden">
+    <button id="ttsPrev" title="Absatz zurück">⏮</button><button id="ttsPlay" title="Vorlesen / Pause">▶</button><button id="ttsNext" title="Absatz vor">⏭</button>
+    <select id="ttsRate" title="Tempo"><option value="0.8">0,8×</option><option value="0.9">0,9×</option><option value="1">1×</option><option value="1.1">1,1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="1.75">1,75×</option><option value="2">2×</option></select><select id="ttsVoice" title="Stimme"></select>
+    <select id="ttsTimer" title="Schlaf-Timer"><option value="">⏲ aus</option><option value="15">⏲ 15 min</option><option value="30">⏲ 30 min</option><option value="60">⏲ 60 min</option><option value="chapter">⏲ Kapitelende</option></select>
+    <span class="grow"></span><button id="ttsClose" title="Vorlesen beenden">✕</button>
+  </div>
   <div class="rbot"><button id="rPrev">‹<span class="hide-narrow"> Vorheriges</span></button><span class="small" id="rPos"></span><button id="rNext"><span class="hide-narrow">Nächstes </span>›</button></div>
 </div>
 <div id="toasts"></div>
@@ -1666,11 +1684,11 @@ function exportHtml(id) {
    Reader
    ===================================================================== */
 const R = { id: null, text: null, ch: 0, saveT: 0, dirty: false, words: 0, lastY: 0 };
-const RS = Object.assign({ fs: 18, w: 720, ff: 'Georgia,serif', theme: '', tap: true, hide: true }, lsGet('reader', {}));
+const RS = Object.assign({ fs: 18, w: 720, ff: 'Georgia,serif', theme: '', tap: true, hide: true, rate: 1, voice: {}, ttsNext: true, ttsNotes: false }, lsGet('reader', {}));
 function applyReaderStyle() {
   const c = $('#rContent'); c.style.setProperty('--rfs', RS.fs + 'px'); c.style.setProperty('--rw', RS.w + 'px'); c.style.setProperty('--rff', RS.ff);
   const imm = $('#reader').classList.contains('immersive');
-  $('#reader').className = RS.theme + (imm ? ' immersive' : ''); $('#rTap').checked = RS.tap; $('#rHide').checked = RS.hide; $('#rFs').value = RS.fs; $('#rW').value = RS.w; $('#rFf').value = RS.ff;
+  $('#reader').className = RS.theme + (imm ? ' immersive' : '') + (TTS.on ? ' tts' : ''); $('#rTap').checked = RS.tap; $('#rHide').checked = RS.hide; $('#rTtsNext').checked = RS.ttsNext; $('#rTtsNotes').checked = RS.ttsNotes; $('#rFs').value = RS.fs; $('#rW').value = RS.w; $('#rFf').value = RS.ff;
   $$('#rTheme button').forEach(b => b.classList.toggle('on', b.dataset.t === RS.theme));
 }
 async function openReader(id, opts = {}) {
@@ -1699,12 +1717,13 @@ function showChapter(i, pos = 0) {
   const top = i === 0 && t.notes ? `<div class="rnotes"><b>Notizen:</b>${t.notes}</div>` : '';
   const bottom = i === t.chapters.length - 1 && t.end ? `<div class="rnotes"><b>Schlussnotizen:</b>${t.end}</div>` : '';
   $('#rContent').innerHTML = `${top}${t.chapters.length > 1 || c.title ? `<h2 class="chtitle">${esc(c.title)}</h2>` : ''}${c.notes ? `<div class="rnotes">${c.notes}</div>` : ''}${c.html}${c.end ? `<div class="rnotes">${c.end}</div>` : ''}${bottom}`
-    + (i === t.chapters.length - 1 ? `<div style="text-align:center;margin-top:3em;font-family:system-ui"><button id="rDone">✓ Als gelesen markieren</button></div>` : '');
+    + (i === t.chapters.length - 1 ? `<div id="rDoneBox" style="text-align:center;margin-top:3em;font-family:system-ui"><button id="rDone">✓ Als gelesen markieren</button></div>` : '');
   $('#rChap').value = i; $('#rPrev').disabled = i === 0; $('#rNext').disabled = i === t.chapters.length - 1;
   R.words = ((c.html || '').replace(/<[^>]+>/g, ' ').match(/\S+/g) || []).length;
   requestAnimationFrame(() => { const b = $('#rbody'); b.scrollTop = pos * (b.scrollHeight - b.clientHeight); R.lastY = b.scrollTop; readerInfo(); });
   const d = $('#rDone'); if (d) d.onclick = async () => { await updateWork(R.id, { status: 'read', readCh: t.chapters.length, readPos: 1, readAt: Date.now(), newFrom: undefined }); toast('✓ Als gelesen markiert'); closeReader(); };
   R.dirty = true; saveReadPos(true);
+  TTS.chapterShown();
 }
 function readerInfo() {
   if (!R.text) return;
@@ -1720,7 +1739,7 @@ function readerPage(dir) {
   if (dir > 0 && atEnd) { if (R.ch < R.text.chapters.length - 1) showChapter(R.ch + 1); return; }
   if (dir < 0 && atTop) { if (R.ch > 0) showChapter(R.ch - 1, 1); return; }
   b.scrollBy({ top: dir * step, behavior: 'smooth' });
-  if (RS.hide) $('#reader').classList.add('immersive');
+  if (RS.hide && !TTS.on) $('#reader').classList.add('immersive');
 }
 function highlightIn(term) {
   const low = term.toLowerCase(), root = $('#rContent');
@@ -1732,6 +1751,133 @@ function highlightIn(term) {
     setTimeout(() => mk.scrollIntoView({ block: 'center' }), 60); return;
   }
 }
+/* ---------- Vorlesen (Sprachausgabe des Browsers) ---------- */
+const LANGS = { english: 'en', deutsch: 'de', 'español': 'es', 'français': 'fr', italiano: 'it', 'português': 'pt', 'русский': 'ru', polski: 'pl', nederlands: 'nl', svenska: 'sv', '日本語': 'ja', '中文': 'zh', '한국어': 'ko', 'türkçe': 'tr', dansk: 'da', suomi: 'fi', norsk: 'nb', 'čeština': 'cs', magyar: 'hu', 'bahasa indonesia': 'id', 'tiếng việt': 'vi', 'العربية': 'ar', 'ελληνικά': 'el', 'українська': 'uk', català: 'ca', filipino: 'fil' };
+function langCode(w) { const l = String((w && w.language) || '').toLowerCase().trim(); for (const [k, v] of Object.entries(LANGS)) if (l === k || l.startsWith(k)) return v; return 'en'; }
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const TTS = {
+  ok: 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
+  on: false, playing: false, paras: [], i: 0, chunks: [], ci: 0, token: 0, lang: 'en', timer: 0, stopAtChapter: false, lock: null, advancing: false,
+  voices() { try { return speechSynthesis.getVoices() || []; } catch { return []; } },
+  voiceFor(lang) {
+    const vs = this.voices(), saved = (RS.voice || {})[lang];
+    const v = saved && vs.find(x => x.voiceURI === saved); if (v) return v;
+    const score = x => (/premium|enhanced|erweitert|natural|neural|online/i.test(x.name) ? 4 : 0) + (x.default ? 1 : 0) + (/^(Google|Microsoft)/.test(x.name) ? 1 : 0);
+    return vs.filter(x => x.lang.toLowerCase().replace('_', '-').startsWith(lang)).sort((a, b) => score(b) - score(a))[0] || null;
+  },
+  collect() {
+    const BLOCK = 'p,li,h1,h2,h3,h4,h5,h6,blockquote,div,pre,dt,dd,td,th,table,ul,ol,dl,hr,center,details,summary';
+    this.paras = [...$('#rContent').querySelectorAll(BLOCK)].filter(el => {
+      if (el.matches('table,ul,ol,dl,hr') || el.closest('#rDoneBox')) return false;
+      if (!RS.ttsNotes && el.closest('.rnotes')) return false;
+      if (el.querySelector(BLOCK)) return false;
+      return /[\p{L}\p{N}]/u.test(el.textContent);
+    });
+  },
+  split(t) {   // kurze Stücke: manche Browser brechen lange Äußerungen ab
+    const parts = t.match(/[^.!?…]+[.!?…]+["'”’»«)\]]*\s*|[^.!?…]+$/g) || [t];
+    const out = []; let cur = '';
+    for (const p of parts) { if (cur && (cur + p).length > 220) { out.push(cur.trim()); cur = p; } else cur += p; }
+    if (cur.trim()) out.push(cur.trim());
+    return out.flatMap(c => c.length <= 300 ? [c] : (c.match(/.{1,260}(\s|$)/g) || [c]));
+  },
+  visibleIndex() {
+    const top = $('#rbody').getBoundingClientRect().top + 70;
+    const k = this.paras.findIndex(el => el.getBoundingClientRect().bottom > top + 12);
+    return k < 0 ? 0 : k;
+  },
+  open() {
+    if (!this.ok) return toast('Dieser Browser kann nicht vorlesen');
+    this.on = true; this.lang = langCode(S.works.get(R.id));
+    $('#ttsBar').classList.remove('hidden'); $('#reader').classList.add('tts'); $('#reader').classList.remove('immersive');
+    $('#ttsRate').value = String(RS.rate || 1); this.fillVoices();
+    if (!this.voiceFor(this.lang) && this.voices().length) toast('Keine Stimme für diese Sprache gefunden – es wird die Standardstimme benutzt', 5000);
+    this.play(true);
+  },
+  play(fromVisible) {
+    this.collect();
+    if (!this.paras.length) return this.chapterEnd();
+    if (fromVisible) this.i = this.visibleIndex();
+    this.i = Math.max(0, Math.min(this.paras.length - 1, this.i));
+    this.playing = true; this.lockOn(); this.ui(); this.speakPara();
+  },
+  mark() {
+    $$('#rContent .tts-on').forEach(x => x.classList.remove('tts-on'));
+    const el = this.paras[this.i]; if (!el) return;
+    el.classList.add('tts-on');
+    const r = el.getBoundingClientRect(), vb = $('#rbody').getBoundingClientRect();
+    if (r.top < vb.top + 70 || r.bottom > vb.bottom - 200) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  },
+  speakPara() {
+    const el = this.paras[this.i]; if (!el) return this.chapterEnd();
+    this.mark();
+    this.chunks = this.split(el.textContent.replace(/\s+/g, ' ').trim()); this.ci = 0;
+    this.speakChunk();
+  },
+  speakChunk() {
+    const tok = ++this.token;
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(this.chunks[this.ci] || '');
+    const v = this.voiceFor(this.lang); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = this.lang;
+    u.rate = +RS.rate || 1;
+    u.onend = () => {
+      if (tok !== this.token || !this.playing) return;
+      if (++this.ci < this.chunks.length) return this.speakChunk();
+      this.i++; this.speakPara();
+    };
+    u.onerror = e => { if (tok !== this.token || /interrupted|canceled/.test(e.error)) return; this.pause(); toast('Vorlesen abgebrochen (' + e.error + ')'); };
+    speechSynthesis.speak(u);
+  },
+  pause() { this.playing = false; this.token++; try { speechSynthesis.cancel(); } catch {} this.lockOff(); this.ui(); saveReadPos(true); },
+  toggle() {
+    if (this.playing) return this.pause();
+    if (this.paras[this.i] && this.paras[this.i].isConnected && this.chunks.length) { this.playing = true; this.lockOn(); this.ui(); this.mark(); this.speakChunk(); }
+    else this.play(true);
+  },
+  step(d) {
+    if (!this.paras.length) this.collect();
+    this.i = Math.max(0, Math.min(this.paras.length - 1, this.i + d));
+    if (this.playing) this.speakPara(); else { this.mark(); this.chunks = []; }
+  },
+  chapterEnd() {
+    if (this.stopAtChapter) { this.stopAtChapter = false; $('#ttsTimer').value = ''; this.pause(); return toast('Schlaf-Timer: Kapitelende erreicht'); }
+    if (R.text && R.ch < R.text.chapters.length - 1 && RS.ttsNext) {
+      this.advancing = true; showChapter(R.ch + 1); this.advancing = false;
+      this.i = 0; setTimeout(() => { if (this.on && this.playing) this.play(false); }, 400);
+      return;
+    }
+    this.pause(); $$('#rContent .tts-on').forEach(x => x.classList.remove('tts-on')); this.i = 0;
+    toast(R.text && R.ch < R.text.chapters.length - 1 ? 'Kapitel zu Ende' : 'Ende des Werks');
+  },
+  chapterShown() {   // Kapitel von Hand gewechselt
+    if (!this.on || this.advancing) return;
+    this.i = 0; this.chunks = [];
+    if (this.playing) { this.token++; try { speechSynthesis.cancel(); } catch {} setTimeout(() => { if (this.on && this.playing) this.play(false); }, 300); }
+  },
+  stop() {
+    if (!this.on) return;
+    this.pause(); this.on = false; this.setTimer('');
+    $('#ttsBar').classList.add('hidden'); $('#reader').classList.remove('tts');
+    $$('#rContent .tts-on').forEach(x => x.classList.remove('tts-on'));
+  },
+  setTimer(v) {
+    clearTimeout(this.timer); this.timer = 0; this.stopAtChapter = false;
+    if (v === 'chapter') this.stopAtChapter = true;
+    else if (v) this.timer = setTimeout(() => { this.pause(); $('#ttsTimer').value = ''; toast('Schlaf-Timer: Vorlesen angehalten'); }, +v * 60000);
+  },
+  fillVoices() {
+    const sel = $('#ttsVoice'), vs = this.voices(); if (!sel) return;
+    if (!vs.length) { sel.innerHTML = '<option>Standardstimme</option>'; return; }
+    const cur = this.voiceFor(this.lang);
+    const mine = vs.filter(x => x.lang.toLowerCase().replace('_', '-').startsWith(this.lang)), other = vs.filter(x => !mine.includes(x));
+    const opt = x => `<option value="${esc(x.voiceURI)}"${cur && cur.voiceURI === x.voiceURI ? ' selected' : ''}>${esc(x.name.replace(/\s*\(.*?\)\s*$/, ''))} · ${esc(x.lang)}</option>`;
+    sel.innerHTML = (mine.length ? `<optgroup label="Passend zur Sprache">${mine.map(opt).join('')}</optgroup>` : '') + `<optgroup label="Andere Sprachen">${other.map(opt).join('')}</optgroup>`;
+  },
+  lockOn() { try { if ('wakeLock' in navigator && !this.lock) navigator.wakeLock.request('screen').then(l => { this.lock = l; l.addEventListener('release', () => { this.lock = null; }); }).catch(() => {}); } catch {} },
+  lockOff() { try { this.lock && this.lock.release(); } catch {} this.lock = null; },
+  ui() { const b = $('#ttsPlay'); if (b) b.textContent = this.playing ? '⏸' : '▶'; }
+};
+if (TTS.ok) try { speechSynthesis.onvoiceschanged = () => { if (TTS.on) TTS.fillVoices(); }; } catch {}
 function readPos() { const b = $('#rbody'); const max = b.scrollHeight - b.clientHeight; return max > 4 ? Math.round(1000 * b.scrollTop / max) / 1000 : 1; }
 async function saveReadPos(force) {
   if (!R.id) return;
@@ -1745,7 +1891,7 @@ async function saveReadPos(force) {
   if (w.readCh === ch && Math.abs((w.readPos || 0) - pos) < 0.01) return;
   try { await updateWork(R.id, patch, { silent: true }); } catch {}
 }
-function closeReader() { saveReadPos(true); R.id = null; R.text = null; $('#reader').classList.add('hidden'); $('#rSet').classList.add('hidden'); if (!modals.length) document.body.style.overflow = ''; refresh(); }
+function closeReader() { TTS.stop(); saveReadPos(true); R.id = null; R.text = null; $('#reader').classList.add('hidden'); $('#rSet').classList.add('hidden'); if (!modals.length) document.body.style.overflow = ''; refresh(); }
 
 /* =====================================================================
    Tags-Ansicht
@@ -2279,6 +2425,7 @@ function showHelp() {
       <li>Suche: mehrere Wörter = alle müssen vorkommen, <code>-wort</code> schließt aus.</li>
       <li>📖 Lesen: der Lesestand (Kapitel und Stelle) wird gemerkt. Neue Kapitel werden mit „Neu ab Kap. X“ markiert.</li>
       <li><b>Leser am iPhone:</b> rechten/linken Rand antippen blättert, Mitte zeigt die Leisten, seitlich wischen wechselt das Kapitel. Einstellbar unter Aa.</li>
+      <li><b>🔊 Vorlesen</b> im Leser: liest ab der sichtbaren Stelle, hebt den Absatz hervor und scrollt mit; Tempo, Stimme und Schlaf-Timer in der Leiste. Am iPhone klingen die „Erweitert“/„Premium“-Stimmen viel besser (Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen). Der Bildschirm muss dabei an bleiben.</li>
       <li><b>Weiterlesen &amp; Neue Kapitel</b> stehen oben in der Werkliste, solange kein Filter aktiv ist.</li>
       <li><b>Ansichten:</b> Filter einstellen und oben in der Seitenleiste speichern. Bei mehreren Tags „alle davon“ oder „einer davon“; ⛔ neben einer Gruppe schließt deren Tags aus.</li>
       <li><b>☑ Auswählen:</b> mehrere Werke auf einmal bearbeiten (Status, ♥, eigene Tags, Regal, Prüfen, Löschen).</li>
@@ -2418,7 +2565,7 @@ function bind() {
   rb.addEventListener('scroll', () => {
     saveReadPos(false); readerInfo();
     const y = rb.scrollTop, dy = y - R.lastY;
-    if (RS.hide && dy > 24 && y > 80) $('#reader').classList.add('immersive');
+    if (RS.hide && !TTS.on && dy > 24 && y > 80) $('#reader').classList.add('immersive');
     else if (dy < -40 || y < 40) $('#reader').classList.remove('immersive');
     if (Math.abs(dy) > 24) R.lastY = y;
   }, { passive: true });
@@ -2436,6 +2583,24 @@ function bind() {
     else if (RS.tap && x > 0.72) readerPage(1);
     else $('#reader').classList.toggle('immersive');
   });
+  if (!TTS.ok) $('#rTts').classList.add('hidden');
+  $('#rTts').onclick = () => TTS.on ? TTS.stop() : TTS.open();
+  $('#ttsPlay').onclick = () => TTS.toggle();
+  $('#ttsPrev').onclick = () => TTS.step(-1);
+  $('#ttsNext').onclick = () => TTS.step(1);
+  $('#ttsClose').onclick = () => TTS.stop();
+  $('#ttsRate').onchange = e => { RS.rate = +e.target.value; lsSet('reader', RS); if (TTS.playing) TTS.speakChunk(); };
+  $('#ttsVoice').onchange = e => { RS.voice = { ...(RS.voice || {}), [TTS.lang]: e.target.value }; lsSet('reader', RS); if (TTS.playing) TTS.speakChunk(); };
+  $('#ttsTimer').onchange = e => { TTS.setTimer(e.target.value); if (e.target.value) toast(e.target.value === 'chapter' ? 'Stoppt am Kapitelende' : `Stoppt in ${e.target.value} Minuten`); };
+  $('#rTtsNext').onchange = e => { RS.ttsNext = e.target.checked; lsSet('reader', RS); };
+  $('#rTtsNotes').onchange = e => { RS.ttsNotes = e.target.checked; lsSet('reader', RS); };
+  rb.addEventListener('dblclick', e => { if (!TTS.on) return; TTS.collect(); const k = TTS.paras.findIndex(el => el.contains(e.target)); if (k < 0) return; window.getSelection()?.removeAllRanges(); TTS.i = k; TTS.playing ? TTS.speakPara() : TTS.toggle(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!TTS.on) return;
+    if (document.hidden && IOS && TTS.playing) { TTS.pause(); TTS.resumeHint = true; }   // iOS hält die Sprachausgabe im Hintergrund ohnehin an
+    if (!document.hidden && TTS.resumeHint) { TTS.resumeHint = false; toast('Vorlesen pausiert – ▶ zum Fortsetzen', 4000); }
+    if (!document.hidden && TTS.playing) TTS.lockOn();
+  });
   $('#rTap').onchange = e => { RS.tap = e.target.checked; lsSet('reader', RS); };
   $('#rHide').onchange = e => { RS.hide = e.target.checked; lsSet('reader', RS); if (!RS.hide) $('#reader').classList.remove('immersive'); };
   $('#rSetBtn').onclick = () => $('#rSet').classList.toggle('hidden');
@@ -2449,6 +2614,7 @@ function bind() {
     if (R.id && !modals.length && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
       if (e.key === 'ArrowRight' && e.altKey) $('#rNext').click();
       else if (e.key === 'ArrowLeft' && e.altKey) $('#rPrev').click();
+      else if (e.key === ' ' && TTS.on) { e.preventDefault(); TTS.toggle(); }
       else if (e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); readerPage(e.shiftKey ? -1 : 1); }
       else if (e.key === 'PageUp') { e.preventDefault(); readerPage(-1); }
     }

@@ -12,6 +12,15 @@ Adresse: https://thevizce.github.io/ao3-archiv/
 ## Tags organisieren
 Zusammenfassen (Schreibweisen, A/B – B/A, mit Vorschlägen), eigene Gruppen mit Farbe, Anzeigenamen, ★ Favorit, 🙈 auf Karten ausblenden, ⛔ Werke mit dem Tag meiden, Notizen, eigene Tags pro Werk. Die AO3-Daten selbst bleiben unverändert.
 
+## Lesen & Ordnen
+- **Weiterlesen & Neue Kapitel** oben in der Werkliste
+- **Leser** fürs Handy: Rand antippen blättert, wischen wechselt das Kapitel, Leisten blenden aus, Fortschritt und Restzeit
+- **Mehrfachauswahl** (Status, ♥, eigene Tags, Regal, Prüfen, Löschen)
+- **Regale** (eigene Listen mit Reihenfolge), **Serien** (Lesereihenfolge, fehlende Teile), **Autoren** (★ Lieblingsautor*innen, neue Werke suchen)
+- **Gespeicherte Ansichten**, Tag-Filter „alle davon / einer davon“, Gruppen ausschließen
+- **Volltextsuche** in den gespeicherten Texten mit Sprung zur Stelle
+- **Statistik** mit gelesenen Wörtern pro Monat, Lieblings-Tags und Trend
+
 ## Dateien
 - `index.html` – das Tool
 - `bookmarklet/ao3-add.js` – lesbare Quelle des Lesezeichens
